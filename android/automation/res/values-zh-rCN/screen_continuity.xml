@@ -1,0 +1,15 @@
+<resources>
+    <string name="screen_context_in_use">正在使用保留的现场</string>
+    <string name="screen_context_lost">原屏幕现场已丢失，请核对任务后明确重置现场。</string>
+    <string name="screen_context_releasing">正在释放屏幕现场</string>
+    <string name="screen_context_retained">屏幕现场已保留</string>
+    <string name="screen_policy_hint">保留原页面及会话，直到释放；持续占用屏幕名额，每次执行前仍须重新观察。</string>
+    <string name="screen_policy_label">跨次保留当前屏幕</string>
+    <string name="screen_policy_recreate">独立执行 · 闲置十分钟后释放</string>
+    <string name="screen_policy_retain">在保留的屏幕上继续</string>
+    <string name="screen_reset_action">释放</string>
+    <string name="screen_reset_cancel">取消</string>
+    <string name="screen_reset_confirm">释放已保存的屏幕？下次执行可能重新打开应用，未保存的页面状态可能丢失。</string>
+    <string name="screen_reset_label">释放屏幕现场</string>
+    <string name="screen_policy_changed">屏幕策略已更改，请取消此旧执行或核对规则后再继续。</string>
+</resources>

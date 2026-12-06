@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="followup_title">主动跟进</string>
+    <string name="followup_hint">条件满足后继续已授权的未完成事项，无变化不通知。</string>
+    <string name="followup_enabled">开启主动跟进</string>
+    <string name="followup_30">每 30 分钟检查</string>
+    <string name="followup_60">每 60 分钟检查</string>
+    <string name="followup_budget">每日执行额度：已预留 %1$s / %2$s</string>
+    <string name="followup_budget_hint">每次跟进执行预留一次额度，中断不退还，同次执行恢复沿用原预留。这不是 token 或费用上限；后台检查可能延迟。</string>
+    <string name="followup_budget_edit">每日执行次数上限</string>
+    <string name="followup_empty">暂无跟进事项。可以让小助手跟进一项明确任务。</string>
+    <string name="followup_check">立即检查</string>
+    <string name="followup_pause">暂停</string>
+    <string name="followup_resume">恢复</string>
+    <string name="followup_cancel">取消跟进</string>
+    <string name="followup_answer">回答并继续</string>
+    <string name="followup_answer_hint">填写对当前问题的决定</string>
+    <string name="followup_save">保存</string>
+    <string name="followup_back">返回</string>
+    <string name="followup_refresh">刷新</string>
+    <string name="followup_error">无法更新跟进</string>
+    <string name="followup_error_hint">请刷新并检查当前状态和授权，本次未确认新的操作成功。</string>
+    <string name="followup_goal">目标：%1$s</string>
+    <string name="followup_completion">完成条件：%1$s</string>
+    <string name="followup_scope">授权范围：%1$s</string>
+    <string name="followup_next">下一步：%1$s</string>
+    <string name="followup_last">最近检查：%1$s</string>
+    <string name="followup_due">下次可检查时间：%1$s</string>
+    <string name="followup_none">尚未安排</string>
+    <string name="followup_waiting">等待下次检查或条件满足</string>
+    <string name="followup_progress">继续剩余步骤</string>
+    <string name="followup_needs_user">等待你的决定</string>
+    <string name="followup_completed">已完成</string>
+    <string name="followup_paused">已暂停</string>
+    <string name="followup_cancelled">已取消</string>
+    <string name="followup_attention">需要核查，已停止自动重试</string>
+    <string name="followup_outcome_unknown">结果未知，请先核验</string>
+    <string name="followup_quiet">已延后至白天</string>
+    <string name="followup_budget_wait">当日额度已用完，等待次日</string>
+    <string name="followup_records">执行记录</string>
+    <string name="followup_notice">跟进事项已有结果或需要你处理。</string>
+    <string name="followup_queued">排队中</string>
+    <string name="followup_running">正在执行或停止</string>
+    <string name="followup_resolve">记录已核验的完成结果</string>
+    <string name="followup_evidence_hint">填写你已核实的结果与依据；不会重新执行任务。</string>
+</resources>

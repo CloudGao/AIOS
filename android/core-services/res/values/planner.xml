@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="planner_invalid">Check the item, dates, dependencies and execution settings.</string>
+    <string name="planner_conflict">This item changed or requires reconciliation. Refresh before continuing.</string>
+    <string name="planner_history_created">Created item</string>
+    <string name="planner_history_updated">Updated item</string>
+</resources>

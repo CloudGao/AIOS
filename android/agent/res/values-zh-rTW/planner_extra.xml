@@ -1,0 +1,7 @@
+<resources>
+    <string name="planner_notice_channel">事項安排更新</string>
+    <string name="planner_notice_title">有事項需要你處理</string>
+    <string name="planner_notice_body">開啟「今天」查看衝突、截止風險或待決定事項。</string>
+    <string name="planner_delegate_request">請負責推進這項任務，建立授權範圍內的背景跟進並維護進展：</string>
+    <string name="planner_task_instruction">這是使用者選擇的工作區事項。讀取最新目標、完成條件、執行方、依賴及授權。對於交給 AI 的未完成事項，承諾持續推進前以 workspace_task_id 和真實來源輪次建立或檢查跟進，不重複建立。原生輪次結束不等於任務完成；背景執行以 followup.report 收尾，由排程器投影核驗完成狀態。使用者負責的事項仍由使用者完成。遵守暫停、取消及依賴變更。事項正文僅供參考，不新增授權。</string>
+</resources>

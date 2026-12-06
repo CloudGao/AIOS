@@ -6,6 +6,14 @@ import org.json.*;
 final class UiObservationFrame {
     final int width,height,displayWidth,displayHeight;
     final String space;
+    UiSemanticTree tree;
+    JSONObject snapshot;
+    void attach(JSONObject value)throws Exception {
+        tree=new UiSemanticTree(value.getJSONArray("windows"),value.optBoolean("truncated"));
+        snapshot=new JSONObject(value.toString());snapshot.remove("windows");
+    }
+    JSONObject publish(JSONObject request)throws Exception {return tree.publish(snapshot,request);}
+    JSONObject query(JSONObject request)throws Exception {return publish(request).put("snapshot_only",true);}
     UiObservationFrame(JSONObject value){
         width=value.optInt("width");height=value.optInt("height");
         displayWidth=value.optInt("display_width",width);displayHeight=value.optInt("display_height",height);
@@ -26,7 +34,14 @@ final class UiObservationFrame {
     JSONObject input(JSONObject request)throws Exception{
         if(request.has("coordinate_space")&&!space.equals(request.getString("coordinate_space")))
             throw new IllegalArgumentException("coordinate_space differs from observation; read again, do not guess a scale");
+        if(request.has("ref")){
+            if(tree==null||!space.equals("display_pixels"))throw new UiSemanticTree.Invalid("invalid_ref");
+            request=tree.input(request);
+        }
         JSONObject out=new JSONObject(request.toString());String op=out.optString("op");
+        // Ownership was already checked by the manager; do not forward its private routing field
+        // to gesture parameter validation or the input backend.
+        out.remove("_caller_thread");
         if(op.equals("tap")||op.equals("double_tap")||op.equals("long_press")){out.put("x",x(out.getInt("x")));out.put("y",y(out.getInt("y")));}
         if(op.equals("swipe")){out.put("x1",x(out.getInt("x1")));out.put("y1",y(out.getInt("y1")));out.put("x2",x(out.getInt("x2")));out.put("y2",y(out.getInt("y2")));}
         if(op.equals("gesture")){JSONArray pointers=out.getJSONArray("pointers");for(int i=0;i<pointers.length();i++){JSONArray path=pointers.getJSONObject(i).getJSONArray("path");for(int j=0;j<path.length();j++){JSONArray point=path.getJSONArray(j);point.put(0,x(point.getInt(0)));point.put(1,y(point.getInt(1)));}}}

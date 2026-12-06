@@ -1,0 +1,8 @@
+<resources>
+    <string name="screen_binding_persist_failed">無法儲存畫面綁定。</string>
+    <string name="screen_context_lost">原畫面現場已遺失，請核對工作後明確重設現場。</string>
+    <string name="screen_context_unavailable">此畫面已為自動化保留或現場已遺失，請先檢查對應工作。</string>
+    <string name="screen_retention_invalid">畫面保留策略必須為 idle 或 retain。</string>
+    <string name="screen_retention_recovery">受保護頁面需要使用者接管。恢復時會重新檢查系統原則；未保留的畫面閒置十分鐘後釋放。</string>
+    <string name="scheduled_screen_context_instruction">畫面策略：%1$s。介面操作前閱讀定時工作的頁面連續性指引。保留的畫面必須重新觀察後再操作，舊座標無效。</string>
+</resources>

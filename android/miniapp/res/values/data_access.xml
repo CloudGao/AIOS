@@ -1,0 +1,4 @@
+<resources>
+    <string name="mini_data_request_error">The mini app data request could not be processed. Check its declaration and request status.</string>
+    <string name="mini_data_storage_error">The mini app request status could not be saved. Check the original request before trying again.</string>
+</resources>

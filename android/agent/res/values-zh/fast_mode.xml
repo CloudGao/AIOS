@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_fast_title">Fast 模式</string>
+    <string name="account_fast_on">已开启 · API 费用更高</string>
+    <string name="account_fast_off">已关闭 · 服务默认</string>
+    <string name="account_fast_unavailable">仅适用于官方 OpenAI API</string>
+    <string name="account_fast_hint">Fast 使用价格更高的处理档位，不改变思考强度。下次助手发送生效，包括已有会话。可用性与实际速度取决于模型和账号，后台摘要保留原策略。</string>
+    <string name="account_fast_enable">开启 Fast</string>
+    <string name="account_fast_disable">关闭 Fast</string>
+    <string name="account_fast_saved">已保存，下次发送生效。</string>
+</resources>

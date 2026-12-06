@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_automatic_title">自動整理記憶</string>
+    <string name="memory_automatic_summary">AI 自動儲存和更新有用的資訊，你可以隨時查看、修改或刪除。</string>
+    <string name="memory_saved_filter">已記住</string>
+    <string name="memory_history_filter">歷史搜尋</string>
+    <string name="memory_evidence_explicit">明確資訊</string>
+    <string name="memory_evidence_inferred">AI 推斷</string>
+    <string name="memory_confidence_high">高</string>
+    <string name="memory_confidence_medium">中</string>
+    <string name="memory_confidence_low">低</string>
+    <string name="memory_evidence_summary">%1$s · 可信度：%2$s</string>
+    <string name="memory_empty_title">沒有符合的記憶</string>
+    <string name="memory_empty_summary">AI 會自動儲存有用的資訊，你也可以手動新增。</string>
+</resources>

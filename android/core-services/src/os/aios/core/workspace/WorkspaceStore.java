@@ -21,7 +21,7 @@ public final class WorkspaceStore extends SQLiteOpenHelper {
     public static final String DATABASE = "aios_workspace.db";
     public WorkspaceStore(Context context) { this(context, DATABASE); }
     public WorkspaceStore(Context context, String name) {
-        super(context, name, null, 12);
+        super(context, name, null, 16);
         this.context=context.getApplicationContext();
         this.databaseName=name;
         setWriteAheadLoggingEnabled(true);
@@ -47,8 +47,12 @@ public final class WorkspaceStore extends SQLiteOpenHelper {
         WorkspaceDream.migrate(db);
         StandardRecords.migrate(db);
         WorkspaceDream.migrateTracking(db);
+        WorkspacePlanner.migrateRecords(db);
+        WorkspacePlanner.migrate(db);
+        WorkspaceMemory.migrateAutomatic(this,db);
     }
     @Override public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        if(oldVersion<16)WorkspacePlanner.migrateRecords(db);
         if(oldVersion<7)WorkspaceSkills.migrate(db);
         if(oldVersion<8)WorkspaceDream.migrate(db);
         if(oldVersion<9)WorkspaceSkills.migrate(db);
@@ -59,6 +63,8 @@ public final class WorkspaceStore extends SQLiteOpenHelper {
         else if(oldVersion<6)WorkspaceMemory.migrateUsage(db);
         if(oldVersion<11)WorkspaceDream.migrateTracking(db);
         if(oldVersion<12){WorkspaceSkills.migrate(db);LegacySkillMigration.upgrade(this,db);}
+        if(oldVersion<15)WorkspacePlanner.migrate(db);
+        if(oldVersion<15)WorkspaceMemory.migrateAutomatic(this,db);
     }
     @Override public void onOpen(SQLiteDatabase db){super.onOpen(db);if(!db.isReadOnly())try{new WorkspaceDream(this,db).publishPending();}catch(Exception e){android.util.Log.e("AIOSSkills","Pending publication retained after open",e);}}
     static long now() { return System.currentTimeMillis(); }
@@ -117,6 +123,29 @@ public final class WorkspaceStore extends SQLiteOpenHelper {
         String id=recordSkillEvidence(p.getString("tool"),p.optString("package"),p.optString("version"));
         getWritableDatabase().execSQL("INSERT INTO skill_evidence_context VALUES(?,?,?,?)",new Object[]{id,p.optString("thread_id"),p.optString("request_id"),p.optString("session_id")});return id;
     }
+    /** Scheduler-only linking: assignment alone grants no execution authority. */
+    public synchronized JSONObject plannerBind(String task,String rule,JSONObject followup)throws Exception{
+        SQLiteDatabase db=getWritableDatabase();db.beginTransaction();try{
+            JSONObject t=require(db,"tasks",task);WorkspacePlanner planner=new WorkspacePlanner(this,db);
+            if(!Set.of("ai","shared").contains(t.optString("executor"))||!t.optString("lifecycle").equals("active")||t.optString("status").equals("done"))throw planner.invalid();
+            if(!t.optString("followup_id").isEmpty()&&!t.optString("followup_id").equals(rule)&&!Set.of("completed","cancelled").contains(t.optString("execution_state")))throw planner.conflict();
+            db.execSQL("UPDATE tasks SET followup_id=?,execution_state='waiting',source_thread=?,source_turn=?,authorization_scope=? WHERE id=?",new Object[]{rule,followup.getString("source_thread"),followup.getString("source_turn"),followup.getString("authorization_scope"),task});
+            touch(db,"tasks",task);db.setTransactionSuccessful();return require(db,"tasks",task);
+        }finally{db.endTransaction();notifyChanged();}
+    }
+    public synchronized JSONObject plannerExecution(String task,String rule)throws Exception{
+        SQLiteDatabase db=getReadableDatabase();JSONObject t=require(db,"tasks",task);WorkspacePlanner planner=new WorkspacePlanner(this,db);
+        t.put("runnable",t.optString("followup_id").equals(rule)&&Set.of("ai","shared").contains(t.optString("executor"))&&t.optString("lifecycle").equals("active")&&!t.optString("status").equals("done")&&!planner.blocked(task,new HashSet<>()));return t;
+    }
+    /** Idempotent projection of a committed scheduler receipt, never a model action. */
+    public synchronized void plannerReceipt(String task,String rule,JSONObject f,String receipt)throws Exception{
+        SQLiteDatabase db=getWritableDatabase();boolean changed=false;db.beginTransaction();try{
+            JSONObject t=require(db,"tasks",task);if(!t.optString("followup_id").equals(rule)||receipt.equals(t.optString("execution_receipt"))||f.optLong("_observed_at",now())<t.optLong("execution_updated_at"))return;
+            ContentValues v=new ContentValues();String state=f.optString("state");v.put("execution_state",state);v.put("execution_receipt",receipt);v.put("execution_updated_at",f.optLong("_observed_at",now()));v.put("execution_question",Set.of("needs_user","waiting_user").contains(state)?f.optString("question"):"");v.put("next_check_at",f.optLong("next_check_at"));v.put("progress",f.optString("summary"));v.put("result_ref",f.optString("evidence"));v.put("next_step",f.optString("next_step"));
+            if(state.equals("completed")&&!t.optString("lifecycle").equals("cancelled"))v.put("status","done");
+            db.update("tasks",v,"id=?",new String[]{task});touch(db,"tasks",task);new WorkspacePlanner(this,db).audit(task,"execution",new JSONObject().put("receipt",receipt).put("state",state));db.setTransactionSuccessful();changed=true;
+        }finally{db.endTransaction();if(changed)notifyChanged();}
+    }
     /** In-process host entry only. Not routed by workspace.action or exposed to model tools. */
     public synchronized JSONObject dream(String op,JSONObject p)throws Exception{
         SQLiteDatabase db=getWritableDatabase();db.beginTransaction();
@@ -140,7 +169,9 @@ public final class WorkspaceStore extends SQLiteOpenHelper {
         }
         JSONArray output=new JSONArray();for(int i=0;i<Math.min(limit,input.length());i++){
             JSONObject item=input.getJSONObject(i);String id=item.getString("id");
-            output.put(new JSONObject().put("source",source).put("id",id).put("ref",source+":"+id).put("session_id",item.optString("session_id","")).put("title",item.optString("title",source.equals("memory")?"记忆":"会话记录")).put("snippet",item.optString("snippet","")).put("match_reason",source.equals("tasks")?"task_text":"full_text"));
+            JSONObject hit=new JSONObject().put("source",source).put("id",id).put("ref",source+":"+id).put("session_id",item.optString("session_id","")).put("title",item.optString("title",source.equals("memory")?"记忆":"会话记录")).put("snippet",item.optString("snippet","")).put("match_reason",source.equals("tasks")?"task_text":"full_text");
+            if(source.equals("memory"))hit.put("evidence_type",item.getString("evidence_type")).put("confidence",item.getString("confidence"));
+            output.put(hit);
         }
         return new JSONObject().put("items",output).put("has_more",more);
     }
@@ -156,6 +187,21 @@ public final class WorkspaceStore extends SQLiteOpenHelper {
     }
     private static String shareId(JSONObject p,String kind)throws Exception{if(!p.has("share_key"))return java.util.UUID.randomUUID().toString();String key=p.getString("share_key");if(!key.matches("[A-Za-z0-9:_-]{1,120}"))throw new IllegalArgumentException("Invalid share key");return java.util.UUID.nameUUIDFromBytes(("aios-share:"+kind+":"+key).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();}
     public synchronized JSONObject call(String op, JSONObject p) throws Exception {
+        if(op.startsWith("planner.calendar.")||op.equals("planner.day")||op.equals("planner.arrange")){
+            long before=android.database.DatabaseUtils.longForQuery(getWritableDatabase(),"SELECT total_changes()",null);
+            JSONObject result=new PlannerCalendar(this).call(op,p);
+            if(android.database.DatabaseUtils.longForQuery(getWritableDatabase(),"SELECT total_changes()",null)!=before)notifyChanged();
+            return new JSONObject().put("state","succeeded").put("data",result);
+        }
+        if(op.equals("schedule.upsert")){
+            JSONObject saved=callLocal(op,p);JSONObject block=saved.getJSONObject("data");
+            try{java.time.ZoneId zone=java.time.ZoneId.of(block.getString("timezone"));String date=java.time.Instant.ofEpochMilli(block.getLong("start_at")).atZone(zone).toLocalDate().toString();JSONObject day=new PlannerCalendar(this).call("planner.day",new JSONObject().put("date",date).put("timezone",zone.getId()));block.put("conflicts",day.getJSONArray("conflicts")).put("calendar",day.getJSONObject("calendar"));}
+            catch(Exception unavailable){block.put("calendar",new JSONObject().put("state","unavailable").put("partial",true));}
+            return saved;
+        }
+        return callLocal(op,p);
+    }
+    private JSONObject callLocal(String op,JSONObject p)throws Exception{
         SQLiteDatabase db=getWritableDatabase();
         db.beginTransaction();
         boolean committed=false;
@@ -166,17 +212,20 @@ public final class WorkspaceStore extends SQLiteOpenHelper {
             return new JSONObject().put("state","succeeded").put("data",result);
         } finally {
             db.endTransaction();
-            if(committed&&changesVisibleState(op))notifyChanged();
+            if(committed&&changesVisibleState(op)){notifyChanged();if(DATABASE.equals(databaseName)&&(op.startsWith("task.")||op.startsWith("project.")||op.startsWith("dependency.")||op.startsWith("schedule.")||op.startsWith("planner.settings.")))context.sendBroadcast(new android.content.Intent("os.aios.workspace.PLANNER_CHANGED").setPackage("os.aios.agent"),"os.aios.permission.CORE_RUNTIME");}
         }
     }
     // State belongs to Core; its UI lives in Agent. Both directions require the signature permission.
     private void notifyChanged(){if(!DATABASE.equals(databaseName))return;context.sendBroadcast(new android.content.Intent(CHANGED).setPackage("os.aios.agent"),"os.aios.permission.CORE_RUNTIME");}
     static boolean changesVisibleState(String op){
+        if(op.equals("review.record"))return true;
         if(op.startsWith("sync."))return op.equals("sync.commit")||op.equals("sync.incremental")||op.equals("sync.automation")||op.equals("sync.live");
         String verb=op.substring(op.lastIndexOf('.')+1);
         return Set.of("create","update","delete","move","append","link","unlink","set","learn","rollback","resolve","upsert","report","propose").contains(verb);
     }
     JSONObject execute(SQLiteDatabase db,String op,JSONObject p) throws Exception {
+        WorkspacePlanner planner=new WorkspacePlanner(this,db);
+        if(op.startsWith("project.")||op.startsWith("planner.")||op.startsWith("dependency.")||op.startsWith("schedule.")||op.equals("review.record"))return planner.call(op,p);
         if(op.equals("home.snapshot")){
             JSONObject result=new JSONObject();try(Cursor counts=db.rawQuery("SELECT status,count(*) FROM tasks GROUP BY status",null)){while(counts.moveToNext())result.put(counts.getString(0),counts.getInt(1));}
             result.put("tasks",rows(db,"SELECT id,title,status FROM tasks WHERE status IN ('doing','todo') ORDER BY CASE status WHEN 'doing' THEN 0 ELSE 1 END,updated_at DESC,id LIMIT 3"));
@@ -197,7 +246,7 @@ public final class WorkspaceStore extends SQLiteOpenHelper {
         switch(op) {
         case "task.list": return new JSONObject().put("items",rows(db,"SELECT * FROM tasks ORDER BY position,created_at,id"));
         case "task.get": {
-            JSONObject row=require(db,"tasks",key);
+            JSONObject row=planner.decorate(require(db,"tasks",key));
             row.put("history",rows(db,"SELECT id,summary,created_at,change_id FROM task_history WHERE task_id=? ORDER BY created_at DESC,id LIMIT 100",key));
             return row.put("sessions",rows(db,"SELECT s.* FROM sessions s JOIN task_session r ON r.session_id=s.id WHERE r.task_id=? ORDER BY s.updated_at DESC,s.id",key))
                 .put("attachments",rows(db,"SELECT * FROM attachments WHERE task_id=? ORDER BY created_at,id",key));
@@ -210,18 +259,21 @@ public final class WorkspaceStore extends SQLiteOpenHelper {
             require(db,"tasks",key);JSONObject history=require(db,"task_history",p.getString("history_id"));if(!history.getString("task_id").equals(key))throw new IllegalArgumentException("History belongs to another task");return history;
         }
         case "task.create": {
-            String parent=nullable(p,"parent_id"); if(parent!=null) require(db,"tasks",parent);
+            String parent=nullable(p,"parent_id");if(parent!=null){JSONObject ancestor=require(db,"tasks",parent);p=new JSONObject(p.toString());if(!p.has("category"))p.put("category",ancestor.optString("category","life"));if(!p.has("executor"))p.put("executor",ancestor.optString("executor","user"));if(!p.has("project_id"))p.put("project_id",ancestor.optString("item_kind").equals("project")?parent:ancestor.opt("project_id"));}
             String id=shareId(p,"task");if(p.has("share_key")){JSONArray existing=rows(db,"SELECT * FROM tasks WHERE id=?",id);if(existing.length()>0)return existing.getJSONObject(0);}ContentValues v=base(id);v.put("parent_id",parent);v.put("title",text(p,"title",300,false));
             v.put("content_md",p.has("content_md")?text(p,"content_md",1000000,true):"");
             v.put("status",status(p.optString("status","todo")));v.put("updated_at",now());
             WorkspaceDream.timeFields(p,v);
+            planner.fields(p,v,new JSONObject());
             JSONArray siblings=siblings(db,parent);int position=0;
             for(int i=0;i<siblings.length();i++)position=Math.max(position,require(db,"tasks",siblings.getJSONObject(i).getString("id")).getInt("position")+1);
-            v.put("position",position);db.insertOrThrow("tasks",null,v);JSONObject created=require(db,"tasks",id);WorkspaceDream.history(this,db,new JSONObject(),created,p);return created;
+            v.put("position",position);db.insertOrThrow("tasks",null,v);JSONObject created=require(db,"tasks",id);WorkspaceDream.history(this,db,new JSONObject(),created,p);planner.audit(id,"create",p);return created;
         }
         case "task.update": {
             JSONObject row=require(db,"tasks",key);revision(row,p);ContentValues v=new ContentValues();
             WorkspaceDream.timeFields(p,v);
+            planner.fields(p,v,row);
+            if(p.has("project_id")&&!p.isNull("project_id")&&!p.optString("project_id").isEmpty()&&planner.reaches(p.getString("project_id"),key))throw planner.invalid();
             if(p.has("title"))v.put("title",text(p,"title",300,false));
             if(p.has("title")&&!p.getString("title").equals(row.getString("title")))v.put("user_title",1);
             if(p.has("content_md"))v.put("content_md",text(p,"content_md",1000000,true));
@@ -229,7 +281,7 @@ public final class WorkspaceStore extends SQLiteOpenHelper {
             if(p.has("status"))v.put("status",status(p.getString("status")));
             if(p.has("status"))v.put("user_status",1);
             if(v.size()==0)throw new IllegalArgumentException("No changes");
-            db.update("tasks",v,"id=?",new String[]{key});touch(db,"tasks",key);JSONObject updated=require(db,"tasks",key);WorkspaceDream.history(this,db,row,updated,p);return updated;
+            db.update("tasks",v,"id=?",new String[]{key});touch(db,"tasks",key);JSONObject updated=require(db,"tasks",key);WorkspaceDream.history(this,db,row,updated,p);planner.audit(key,"update",p);return updated;
         }
         case "task.move": {
             JSONObject row=require(db,"tasks",key);revision(row,p);String parent=nullable(p,"parent_id");
@@ -327,7 +379,7 @@ public final class WorkspaceStore extends SQLiteOpenHelper {
         case "settings.set": {
             String value=p.getString("value");
             String setting=p.getString("key");
-            if(!(setting.equals("media_mode")&&Set.of("reference","copy").contains(value))&&!(setting.equals("memory_auto_save")&&Set.of("true","false").contains(value)))throw new IllegalArgumentException("Unsupported setting");
+            if(!(setting.equals("media_mode")&&Set.of("reference","copy").contains(value)))throw new IllegalArgumentException("Unsupported setting");
             ContentValues v=new ContentValues();v.put("key",setting);v.put("value",value);db.insertWithOnConflict("settings",null,v,SQLiteDatabase.CONFLICT_REPLACE);return new JSONObject().put("key",setting).put("value",value);
         }
         default: throw new IllegalArgumentException("Unknown workspace operation: "+op);

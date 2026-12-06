@@ -95,7 +95,8 @@ final class ForegroundUiSession {
    return status().put("completed_operation_verified",false);
   }catch(Exception e){invalidate();set("failed","打开前台应用失败："+e.getMessage());return status().put("executed",false);}
  }
- JSONObject observe(AccessibilityNodeInfo root)throws Exception{observedTree=owner.node(root,0,new int[]{500});contentDirty=false;Point pixels=displayPixels();observedWidth=pixels.x;observedHeight=pixels.y;observedRotation=physicalDisplay().getRotation();windowId=root.getWindowId();observation=UUID.randomUUID().toString();observedAt=SystemClock.elapsedRealtime();JSONObject result=status().put("captured_at_elapsed_ms",observedAt);observationFrame=new UiObservationFrame(result);return result.put("observation_id",observation).put("observation_token",observation).put("observation",observation);}
+ JSONObject observe(AccessibilityNodeInfo root)throws Exception{return observe(root,owner.node(root,0,new int[]{500}));}
+ JSONObject observe(AccessibilityNodeInfo root,JSONObject sampled)throws Exception{observedTree=sampled;contentDirty=false;Point pixels=displayPixels();observedWidth=pixels.x;observedHeight=pixels.y;observedRotation=physicalDisplay().getRotation();windowId=root.getWindowId();observation=UUID.randomUUID().toString();observedAt=SystemClock.elapsedRealtime();JSONObject result=status().put("captured_at_elapsed_ms",observedAt);observationFrame=new UiObservationFrame(result);return result.put("observation_id",observation).put("observation_token",observation).put("observation",observation);}
  JSONObject dispatch(JSONObject q)throws Exception{
   String op=q.getString("op");
   if(op.equals("status"))return status();
@@ -108,12 +109,17 @@ final class ForegroundUiSession {
   status();if(!state.equals("active"))return status().put("executed",false);
   AccessibilityNodeInfo root;
   try{root=root();}catch(ObservationUnavailable e){return status().put("state","observation_unavailable").put("executed",false).put("next_step","Same main application, tree temporarily unavailable. Retry observation only; input was not submitted.");}catch(Exception e){userTakeover(e.getMessage());return status().put("executed",false);}
+  if(op.equals("tree")&&UiSemanticTree.hasObservation(q)){
+   if(observationFrame==null||observationFrame.tree==null||observation.isEmpty()||!observation.equals(UiObservation.supplied(q.optString("observation_id"),q.optString("observation_token"),q.optString("observation")))||SystemClock.elapsedRealtime()-observedAt>60000)return observationRequired();
+   return observationFrame.query(q);
+  }
   if(op.equals("tree")){
-   JSONArray windows=new JSONArray().put(owner.node(root,0,new int[]{500}));
+   JSONObject sampled=owner.node(root,0,new int[]{500});
+   JSONArray windows=new JSONArray().put(sampled.put("window_id",root.getWindowId()));
    for(AccessibilityWindowInfo window:channel().getWindows())if(window.getDisplayId()==Display.DEFAULT_DISPLAY&&window.getType()==AccessibilityWindowInfo.TYPE_INPUT_METHOD){
-    AccessibilityNodeInfo keyboard=window.getRoot();if(keyboard!=null)windows.put(new JSONObject().put("window_type","input_method").put("root",owner.node(keyboard,0,new int[]{200})));
+    AccessibilityNodeInfo keyboard=window.getRoot();if(keyboard!=null)windows.put(new JSONObject().put("window_type","input_method").put("window_id",window.getId()).put("root",owner.node(keyboard,0,new int[]{200})));
    }
-   Point size=displayPixels();UiObservationFrame.sanitize(windows,size.x,size.y);return observe(root).put("windows",windows);
+   Point size=displayPixels();UiObservationFrame.sanitize(windows,size.x,size.y);JSONObject result=observe(root,sampled).put("windows",windows);observationFrame.attach(result);return observationFrame.publish(q);
   }
   if(op.equals("screenshot")){
    if(!imageError.isEmpty()){String reason=imageError;imageError="";return status().put("state","observation_unavailable").put("reason",reason).put("executed",false);}
@@ -134,11 +140,19 @@ final class ForegroundUiSession {
   Point pixels=displayPixels();
   if(observation.isEmpty()||!observation.equals(supplied)||SystemClock.elapsedRealtime()-observedAt>60000||root.getWindowId()!=windowId||!UiDisplayGeometry.unchanged(observedWidth,observedHeight,observedRotation,pixels.x,pixels.y,physicalDisplay().getRotation()))return observationRequired();
   if(observationFrame==null)return observationRequired();
-  q=observationFrame.input(q);
-  if(contentDirty){
+  if(q.has("ref")){
+   if(observationFrame.tree==null)throw new UiSemanticTree.Invalid("invalid_ref");
+   JSONArray current=new JSONArray().put(owner.node(root,0,new int[]{500}).put("window_id",root.getWindowId()));
+   for(AccessibilityWindowInfo window:channel().getWindows())if(window.getDisplayId()==Display.DEFAULT_DISPLAY&&window.getType()==AccessibilityWindowInfo.TYPE_INPUT_METHOD){AccessibilityNodeInfo keyboard=window.getRoot();if(keyboard!=null)current.put(new JSONObject().put("window_id",window.getId()).put("root",owner.node(keyboard,0,new int[]{200})));}
+   UiObservationFrame.sanitize(current,pixels.x,pixels.y);
+   if(!observationFrame.tree.sameTarget(q,current))return observationRequired();
+  }
+  boolean referenced=q.has("ref");q=observationFrame.input(q);
+  if(contentDirty&&!referenced){
    // Content events mark the page dirty; rotating banners must not invalidate an unchanged target.
    // Window changes and physical user input still invalidate immediately; scrolling must preserve the target.
    JSONObject currentTree=owner.node(root,0,new int[]{500});
+   if(observedTree!=null&&observedTree.has("window_id")){currentTree.put("window_id",root.getWindowId());UiObservationFrame.sanitize(currentTree,pixels.x,pixels.y);}
    boolean unchanged=observedTree!=null&&observedTree.toString().equals(currentTree.toString());
    if(!unchanged&&(!Set.of("tap","double_tap","long_press").contains(op)
      ||!UiActionReadback.sameTarget(observedTree,currentTree,q.getInt("x"),q.getInt("y"))))return observationRequired();

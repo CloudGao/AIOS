@@ -2,9 +2,9 @@
 
 ## 点击后观察与错误处理
 
-输入回执默认附带同一会话的新树 observation；它是输入后真实读取的完整页面，不代表页面已经加载完成。使用其中 observation_id 决定下一步，不例行再次 tree 消耗该凭据。观察失效时也会附带新树，但 executed=false 表示输入没有执行；必须重新判断目标，不重放旧坐标。observation_read_failed/observation_read_unavailable 时仅重试观察，动作回执仍保持原状态。
+输入回执默认附带同一会话的新树 observation；它是输入后真实读取的有预算语义页面，不代表页面已经加载完成。使用其中 observation_id 决定下一步，不例行再次 tree 消耗该凭据。观察失效时也会附带新树，但 executed=false 表示输入没有执行；必须重新判断目标，不重放旧坐标。observation_read_failed/observation_read_unavailable 时仅重试观察，动作回执仍保持原状态。
 
-observation_required 是可恢复的观察失效，本次输入未执行，不是任务终点。优先读取回执的 observation 完整页面及 observation_id，重新决定下一步；未附有效观察才调用 tree/screenshot。executed=true 只代表输入已提交，依据新页面验证结果。读取失败只能重试观察，不重放整个输入。不要向用户只回复“需要重新观察”就结束任务。
+observation_required 是可恢复的观察失效，本次输入未执行，不是任务终点。优先读取回执的 observation 语义页面及 observation_id，重新决定下一步；未附有效观察才调用 tree/screenshot。executed=true 只代表输入已提交，依据新页面验证结果。读取失败只能重试观察，不重放整个输入。不要向用户只回复“需要重新观察”就结束任务。
 
 - observation_required：本次输入未执行；重新观察，再决定目标与坐标，不重放旧动作。
 - screen_route_required：旧前台租约不属于本次请求，create 同目标应用，由宿主重新决定位置；不能继续用旧凭据输入。
@@ -32,3 +32,5 @@ observation_required 是可恢复的观察失效，本次输入未执行，不�
 
 
 观察恢复与完成判定：宿主对启动/短暂空树进行有界只读重试，tree 可能返回同屏图片；image_included 表示图片已附上，按该观察的坐标空间操作。input_outcome=submitted_once 仅说明动作提交一次，附带观察失败不改变该事实；禁止因此重放。page_ready_verified=false/effect_verified=false 表示业务效果仍需核对。切页后树/图冲突或页面加载中，重新观察确认目标，不能拿旧图坐标操作新树。连续两次没有目标状态变化时，停止近似坐标重复点击，重新定位或换树/图观察，仍无进展明确报告具体未完成步骤。购买场景“免密支付/提交订单/付款”都是最终提交边界，没有明确授权不得点击；不能把它们当普通规格下一步。
+
+默认读树，按需截图：先检查精简树的正文、状态与截断信息，必要时局部展开。无标签图标、图片内容、自绘界面、视觉遮挡或连续两次无进展时切换同屏截图。空树的宿主截图兜底保留。不要为了减少token跳过错误提示、金额或最终业务结果核验。

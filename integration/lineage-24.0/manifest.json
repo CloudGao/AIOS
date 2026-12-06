@@ -181,8 +181,8 @@
           "kind": "patch",
           "before_sha256": "6773dc49c6d5a9460d4a2baba003efbb7fcdc6fee9841d27658a211ed1726bd4",
           "mode": 420,
-          "after_sha256": "34b25cc60bb5de7420fc0eb87b063d87c697288c749ec9fa36bb44808ea26312",
-          "observed_after_sha256": "34b25cc60bb5de7420fc0eb87b063d87c697288c749ec9fa36bb44808ea26312"
+          "after_sha256": "c0f04075d11b1de96dfea08d49f6e1545dd68475c56956aaa69ea68c59e37b2a",
+          "observed_after_sha256": "c0f04075d11b1de96dfea08d49f6e1545dd68475c56956aaa69ea68c59e37b2a"
         },
         {
           "path": "packages/SystemUI/src/com/android/systemui/statusbar/notification/collection/coordinator/RankingCoordinator.java",
@@ -399,9 +399,30 @@
           "mode": 420,
           "after_sha256": "ac6e989e0c56ce5d60e7400e46d8c984aa96eec93b13266c2cc6784e50276d0e",
           "observed_after_sha256": "ac6e989e0c56ce5d60e7400e46d8c984aa96eec93b13266c2cc6784e50276d0e"
+        },
+        {
+          "path": "services/core/java/com/android/server/wm/ActivityStartInterceptor.java",
+          "before_sha256": "6375ed5c6c37cfb9dfaaf72683708f5bb405c9ca70c33420731f60cffb639b63",
+          "after_sha256": "869f6e675fabf411231be7065a10cbb945756d3fdee710600350e8d0f46ca6b1",
+          "mode": 420,
+          "kind": "patch"
+        },
+        {
+          "path": "services/core/java/com/android/server/wm/ActivityStarter.java",
+          "before_sha256": "d55d876984c62c73bd54c1e666e8e7a0d69421e621b7cc876d3f67267c00f1f2",
+          "after_sha256": "8e9b517e7a9e7c21a371f5365f6d0a732d1a35afa1dc164372fb519866c73825",
+          "mode": 420,
+          "kind": "patch"
+        },
+        {
+          "path": "services/tests/wmtests/src/com/android/server/wm/ActivityStartInterceptorTest.java",
+          "before_sha256": "fa3fe7337ed0a59edc77c8b6c0830223593008b638d99a0bd73409c1fc780e87",
+          "after_sha256": "72e7ce89068033ef92d340cbb1a3a8bbf5fda0d3a04156f532e8dced63df65b4",
+          "mode": 420,
+          "kind": "patch"
         }
       ],
-      "patch_sha256": "01d0d7d41a23a0a5ab0b18d3412208338f65e7302ad471a31638d520f983a391"
+      "patch_sha256": "e13cbd704b4498c293d2a0470035a174a27be4f48a4ae81a571a77f24acfcf04"
     },
     {
       "path": "frameworks/native",

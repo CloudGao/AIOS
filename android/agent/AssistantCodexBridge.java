@@ -119,7 +119,7 @@ final class AssistantCodexBridge implements AutoCloseable {
             try(os.aios.workspace.WorkspaceStore workspace=new os.aios.workspace.WorkspaceStore(context)){
                 JSONObject task=workspace.call("task.get",new JSONObject().put("id",request.getString("task_id"))).getJSONObject("data");
                 if("done".equals(task.optString("status")))throw new IllegalStateException(context.getString(R.string.assistant_task_done));
-                executionText+="\n\n当前任务 ID："+task.getString("id")+"\n请先读取 task.get 的最新目标、人工修改、约束和关联会话，再执行下一步。持续用 task.ai.report 管理此目标，不新建重复任务；用户编辑优先。进度记录应包含计划、阻塞、下一步和结果证据。一次回复结束不代表任务完成。";
+                executionText+="\n\n"+context.getString(R.string.planner_task_instruction)+"\n"+task.toString();
             }
         }
         AssistantConversation.dispatch(context,"update",new JSONObject().put("request_id",requestId).put("conversation_id",conversationId).put("status","running").put("execution_text",userText));

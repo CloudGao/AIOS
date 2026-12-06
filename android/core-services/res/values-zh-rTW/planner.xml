@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="planner_invalid">請檢查事項、時間、依賴及執行設定。</string>
+    <string name="planner_conflict">事項已變更或需要核對，請重新整理後繼續。</string>
+    <string name="planner_history_created">建立事項</string>
+    <string name="planner_history_updated">更新事項</string>
+</resources>

@@ -25,9 +25,9 @@ final class WorkspaceDream {
  }
  static void history(WorkspaceStore store,SQLiteDatabase db,JSONObject before,JSONObject after,JSONObject p)throws Exception{
   String start=after.optString("start_date"),due=after.optString("due_date");if(!start.isEmpty()&&!due.isEmpty()&&java.time.LocalDate.parse(start).isAfter(java.time.LocalDate.parse(due)))throw new IllegalArgumentException("截止日期不能早于开始日期");
-  boolean changed=before.length()==0;for(String key:new String[]{"title","content_md","status","time_text","start_date","due_date","parent_id","ai_summary","ai_progress"})if(!before.optString(key).equals(after.optString(key)))changed=true;if(!changed)return;
+  boolean changed=before.length()==0;for(String key:new String[]{"title","content_md","status","time_text","start_date","due_date","parent_id","ai_summary","ai_progress","item_kind","project_id","category","executor","tags","goal","completion","progress","next_step","waiting_for","lifecycle","priority","estimate_minutes","due_at","review_at","review_summary"})if(!before.optString(key).equals(after.optString(key)))changed=true;if(!changed)return;
   ContentValues v=store.base(WorkspaceStore.id());v.put("task_id",after.getString("id"));v.put("before_json",before.toString());v.put("after_json",after.toString());
-  v.put("summary",p.has("change_summary")?WorkspaceStore.text(p,"change_summary",1500,false):before.length()==0?"创建事项":"更新事项");
+  v.put("summary",p.has("change_summary")?WorkspaceStore.text(p,"change_summary",1500,false):store.appContext().getString(before.length()==0?os.aios.core.R.string.planner_history_created:os.aios.core.R.string.planner_history_updated));
   v.put("change_id",p.optString("dream_change_id"));db.insertOrThrow("task_history",null,v);
  }
  final WorkspaceStore store; final SQLiteDatabase db;
@@ -161,18 +161,31 @@ final class WorkspaceDream {
     payload.put("reconsiders",reconsider).put("reconsider_reason",WorkspaceStore.text(c,"reconsider_reason",1500,false));
    }
    String dedupe=topic+(action.equals("update")?":update:"+c.getString("target_id")+":"+c.getLong("expected_revision"):"")+(reconsider.isEmpty()?"":":reconsider:"+reconsider);
+   if(kind.equals("memory"))dedupe+=":evidence:"+refs.toString();
    if(rows("SELECT id FROM dream_changes WHERE dedupe=?",dedupe).length()>0)continue;
    boolean rejected=false;JSONArray denials=rows("SELECT id,title,payload,receipt,created_at FROM dream_changes WHERE kind=? AND status='rejected'",kind);
    for(int j=0;j<denials.length();j++){JSONObject old=denials.getJSONObject(j),body=new JSONObject(old.getString("payload"));long rejectedAt=new JSONObject(old.getString("receipt")).optLong("rejected_at",old.getLong("created_at"));if(rejectedAt>reconsideredAt&&topic.equals(body.optString("topic_key",kind+":"+WorkspaceSkills.normalize(old.getString("title")))))rejected=true;}
    if(rejected)continue;
    JSONObject receipt=new JSONObject();String status="pending";
    if(action.equals("update")){
-    // Never overwrite a manual edit or infer completion. Updates are reviewable proposals.
+    // Recheck revisions before either automatic memory writes or task proposals.
     payload.put("target_id",c.getString("target_id")).put("expected_revision",c.getLong("expected_revision"));
     if(kind.equals("task")||kind.equals("memory")){JSONObject before=store.require(db,kind.equals("task")?"tasks":"memories",c.getString("target_id"));store.revision(before,payload);payload.put("before",before);}
    }else if(kind.equals("memory")){
     JSONObject source=allowed.get(refs.getString(0));payload.put("source_session_id",source.getString("session_id"));payload.remove("source_message_id");
-    // Review proposals never use memory_auto_save. Only an explicit acceptance writes memory.
+    // Automatic memory writes below retain the original sources and revision checks.
+   }
+   if(kind.equals("memory")){
+    JSONObject values=new JSONObject();
+    for(String field:new String[]{"content","kind","scope_type","scope_id","valid_until","evidence_type","confidence"})if(payload.has(field))values.put(field,payload.get(field));
+    if(action.equals("update"))values.put("id",c.getString("target_id")).put("expected_revision",c.getLong("expected_revision"));
+    JSONArray memorySources=new JSONArray();
+    for(int j=0;j<refs.length();j++)memorySources.put(new JSONObject().put("session_id",allowed.get(refs.getString(j)).getString("session_id")));
+    receipt=new WorkspaceMemory(store,db).automatic(values,memorySources);
+    status=receipt.optBoolean("suppressed")?"suppressed":"saved";
+    // Do not retain obsolete plaintext or a duplicate memory body in the review ledger.
+    payload.remove("before");payload.remove("content");payload.remove("explicit_quote");
+    if(receipt.has("id"))receipt=new JSONObject().put("id",receipt.getString("id")).put("revision",receipt.getLong("revision"));
    }
    if(kind.equals("skill")){
     if(!payload.has("title"))payload.put("title",title);

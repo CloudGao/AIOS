@@ -1,0 +1,262 @@
+{
+  "id": "daily-news-digest",
+  "name": "新闻日报",
+  "version": 3,
+  "entry": "index.html",
+  "capabilities": [
+    "files.pickText"
+  ],
+  "data_access": [
+    {
+      "name": "reports.list",
+      "mode": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "offset": {
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "reports": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "date": {
+                  "type": "string",
+                  "maxLength": 10
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "updatedAt": {
+                  "type": "integer"
+                },
+                "body_chars": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "date",
+                "title",
+                "updatedAt",
+                "body_chars"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "next_offset": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reports",
+          "next_offset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "reports.read",
+      "mode": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "offset": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "date": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "updatedAt": {
+            "type": "integer"
+          },
+          "body_chars": {
+            "type": "integer"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "next_offset": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "title",
+          "updatedAt",
+          "body_chars",
+          "body",
+          "next_offset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "reports.save",
+      "mode": "write",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "date": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "expected_updated_at": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "title",
+          "body",
+          "expected_updated_at"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "date": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "updatedAt": {
+            "type": "integer"
+          },
+          "body_chars": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "title",
+          "updatedAt",
+          "body_chars"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "reports.append",
+      "mode": "write",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "expected_updated_at": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "expected_updated_at"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "date": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "updatedAt": {
+            "type": "integer"
+          },
+          "body_chars": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "title",
+          "updatedAt",
+          "body_chars"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "data_entry": "data-access.js"
+}

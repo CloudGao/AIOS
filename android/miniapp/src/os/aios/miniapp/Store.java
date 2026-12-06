@@ -13,7 +13,8 @@ import java.util.*;
 final class Store {
  static Store instance;
  static synchronized Store get(Context c)throws Exception {if(instance==null)instance=new Store(c);return instance;}
- final Context context; final File root; final AtomicFile state; JSONObject db;
+ final Context context; final File root; final AtomicFile state; JSONObject db; private DataAccess dataAccess;
+ synchronized DataAccess data()throws Exception {if(dataAccess==null)dataAccess=new DataAccess(this);return dataAccess;}
  Store(Context c)throws Exception {
   context=c.getApplicationContext();
   root=new File(c.getFilesDir(),"miniapps");if(!root.exists()&&!root.mkdirs())throw new IOException("Storage unavailable");
@@ -38,7 +39,9 @@ final class Store {
   if(m.getInt("version")<1)throw new IllegalArgumentException("version must be positive");path(m.getString("entry"));
   JSONArray caps=m.getJSONArray("capabilities");if(caps.length()>20)throw new IllegalArgumentException("Too many capabilities");
   Set<String> seen=new HashSet<>();for(int i=0;i<caps.length();i++){String cap=caps.getString(i);if(!Capabilities.names().contains(cap)||!seen.add(cap))throw new IllegalArgumentException("Unknown or duplicate capability: "+cap);}
-  return new JSONObject().put("id",m.getString("id")).put("name",name).put("version",m.getInt("version")).put("entry",m.getString("entry")).put("capabilities",new JSONArray(caps.toString()));
+  JSONObject result=new JSONObject().put("id",m.getString("id")).put("name",name).put("version",m.getInt("version")).put("entry",m.getString("entry")).put("capabilities",new JSONArray(caps.toString()));
+  if(m.has("data_access"))result.put("data_access",DataContract.declarations(m));
+  if(m.has("data_entry")){String entry=path(m.getString("data_entry"));DataContract.require(entry.endsWith(".js")&&DataContract.declarations(m).length()>0,"invalid_data_entry");result.put("data_entry",entry);}return result;
  }
  synchronized JSONObject install(JSONObject p,JSONObject bundle)throws Exception {
   JSONObject m=manifest(bundle.getJSONObject("manifest"));if(!m.getString("id").equals(p.getString("id")))throw new IllegalArgumentException("Project id mismatch");
@@ -80,11 +83,13 @@ final class Store {
   JSONObject m=s.getJSONObject("manifest"),files=s.getJSONObject("files"),apps=db.getJSONObject("apps"),a=apps.optJSONObject(m.getString("id"));
   if(a==null?s.getInt("expected_version")!=0:!a.getString("state").equals("installed")||a.getJSONObject("manifest").getInt("version")!=s.getInt("expected_version")||!a.getString("generation").equals(s.getString("generation")))throw new IllegalStateException("Version conflict");
   if(!files.has(m.getString("entry")))throw new IllegalArgumentException("Entry file missing");
+  if(m.has("data_entry")&&!files.has(m.getString("data_entry")))throw new IllegalArgumentException("data_entry_missing");
   File dest=new File(root,"apps/"+s.getString("generation")+"/versions/"+m.getInt("version"));File src=stageDir(stage);
   // A crash after rename is recoverable: revalidate the immutable destination.
   File verify=dest.exists()?dest:src;
   for(Iterator<String> i=files.keys();i.hasNext();){String name=i.next();File f=new File(verify,path(name));if(!f.isFile()||!digest(Files.readAllBytes(f.toPath())).equals(files.getJSONObject(name).getString("sha256")))throw new IOException("Missing or changed file: "+name);}
   if(!dest.exists()){dest.getParentFile().mkdirs();if(!src.renameTo(dest))throw new IOException("Cannot publish bundle");}
+  if(a!=null)data().requests.invalidate(a.getString("generation"));
   JSONObject versions=a==null?new JSONObject():a.getJSONObject("versions");versions.put(String.valueOf(m.getInt("version")),new JSONObject().put("manifest",copy(m)).put("files",copy(files)));
   JSONObject next=new JSONObject().put("manifest",copy(m)).put("generation",s.getString("generation")).put("state","installed").put("desktop_request",a==null?1:a.optLong("desktop_request",0)).put("versions",versions).put("grants",a==null?new JSONObject():a.getJSONObject("grants"));
   // Removed permissions do not silently return after a later update.
@@ -98,16 +103,17 @@ final class Store {
  }
  synchronized JSONObject rollback(String appId,int expected,int version)throws Exception {
   JSONObject a=db.getJSONObject("apps").getJSONObject(id(appId));if(!a.getString("state").equals("installed")||a.getJSONObject("manifest").getInt("version")!=expected)throw new IllegalStateException("Version conflict");
-  a.put("manifest",copy(a.getJSONObject("versions").getJSONObject(String.valueOf(version)).getJSONObject("manifest"))).put("grants",new JSONObject());save();return app(appId);
+  JSONObject restored=copy(a.getJSONObject("versions").getJSONObject(String.valueOf(version)).getJSONObject("manifest"));data().requests.invalidate(a.getString("generation"));
+  a.put("manifest",restored).put("grants",new JSONObject());save();return app(appId);
  }
  synchronized void discard(String stage)throws Exception {JSONObject s=db.getJSONObject("stages").optJSONObject(key(stage));if(s==null)return;removeTree(stageDir(stage));db.getJSONObject("stages").remove(stage);save();}
  synchronized boolean permitted(String appId,String generation,String cap)throws Exception {JSONObject a=app(appId);if(!a.getString("state").equals("installed")||!a.getString("generation").equals(generation))return false;JSONArray caps=a.getJSONObject("manifest").getJSONArray("capabilities");for(int i=0;i<caps.length();i++)if(caps.getString(i).equals(cap))return a.getJSONObject("grants").optBoolean(cap);return false;}
  synchronized void grant(String appId,String generation,String cap,boolean value)throws Exception {JSONObject a=db.getJSONObject("apps").getJSONObject(id(appId));if(!a.getString("state").equals("installed")||!a.getString("generation").equals(generation))throw new IllegalStateException("App changed");boolean declared=false;JSONArray caps=a.getJSONObject("manifest").getJSONArray("capabilities");for(int i=0;i<caps.length();i++)declared|=caps.getString(i).equals(cap);if(!declared)throw new SecurityException("Capability no longer declared");a.getJSONObject("grants").put(cap,value);save();}
- synchronized void deleting(String appId)throws Exception {JSONObject a=db.getJSONObject("apps").getJSONObject(id(appId));a.put("state","deleting").put("grants",new JSONObject());save();}
+ synchronized void deleting(String appId)throws Exception {JSONObject a=db.getJSONObject("apps").getJSONObject(id(appId));data().requests.invalidate(a.getString("generation"));a.put("state","deleting").put("grants",new JSONObject());save();}
  synchronized void retire(String profile)throws Exception {if(!db.has("retired"))db.put("retired",new JSONObject());db.getJSONObject("retired").put(profile,true);save();}
  synchronized java.util.List<String> retired()throws Exception {ArrayList<String> names=new ArrayList<>();JSONObject r=db.optJSONObject("retired");if(r!=null)r.keys().forEachRemaining(names::add);return names;}
  synchronized void retiredDone(String name)throws Exception {if(db.has("retired")){db.getJSONObject("retired").remove(name);save();}}
- synchronized void removed(String appId)throws Exception {JSONObject a=app(appId);String gen=a.getString("generation");removeTree(new File(root,"apps/"+gen));JSONObject stages=db.getJSONObject("stages");ArrayList<String> remove=new ArrayList<>();for(Iterator<String> i=stages.keys();i.hasNext();){String k=i.next();if(gen.equals(stages.getJSONObject(k).getString("generation")))remove.add(k);}for(String k:remove){removeTree(stageDir(k));stages.remove(k);}db.getJSONObject("apps").remove(appId);save();}
+ synchronized void removed(String appId)throws Exception {JSONObject a=app(appId);String gen=a.getString("generation");data().requests.clear(gen);removeTree(new File(root,"apps/"+gen));JSONObject stages=db.getJSONObject("stages");ArrayList<String> remove=new ArrayList<>();for(Iterator<String> i=stages.keys();i.hasNext();){String k=i.next();if(gen.equals(stages.getJSONObject(k).getString("generation")))remove.add(k);}for(String k:remove){removeTree(stageDir(k));stages.remove(k);}db.getJSONObject("apps").remove(appId);save();}
  void removeTree(File f)throws IOException {String base=root.getCanonicalPath()+File.separator;if(!f.getCanonicalPath().startsWith(base))throw new IOException("Outside storage root");if(f.isDirectory()){File[] children=f.listFiles();if(children==null)throw new IOException("Cannot list directory");for(File child:children)removeTree(child);}if(f.exists()&&!f.delete())throw new IOException("Cannot remove "+f.getName());}
  File bundle(JSONObject a)throws Exception{return new File(root,"apps/"+a.getString("generation")+"/versions/"+a.getJSONObject("manifest").getInt("version"));}
  static String profile(JSONObject a)throws Exception{return "mini_"+a.getString("generation");}

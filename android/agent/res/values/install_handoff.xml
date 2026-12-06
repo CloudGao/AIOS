@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="install_handoff_waiting">Installation needs your confirmation on the phone. The assistant is paused.</string>
+    <string name="install_handoff_title">Confirm app installation</string>
+    <string name="install_handoff_reason">Open the system installer on the main screen to approve or cancel. Returning does not mean installation succeeded.</string>
+    <string name="install_handoff_opening">Opening the system installer on the main screen…</string>
+    <string name="install_handoff_returned">The installer has closed. Return to the assistant to check the result.</string>
+    <string name="install_handoff_unavailable">The installation page is unavailable. Cancel this request and reopen installation from the app store.</string>
+    <string name="install_handoff_pending">Finish or cancel installation on the main screen before returning.</string>
+    <string name="system_handoff_title">Handle system permission</string>
+    <string name="system_handoff_reason">This app needs your authorization in the system interface.</string>
+    <string name="system_handoff_unavailable">The original system page is unavailable. Reopen the request from the app.</string>
+    <string name="system_handoff_locked">Unlock the phone before opening the system confirmation.</string>
+</resources>

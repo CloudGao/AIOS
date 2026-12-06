@@ -71,3 +71,7 @@ OpenCLIP 使用224像素CLIP标准归一化。词嵌入查表与EOT掩码在Java
 新配对模型写入search-models/profiles/<space_id>，最后原子更新active-profile.json。旧根目录/旧空间保留，旧索引按其空间定位原模型，仍须满足当前ROM的验证要求；新索引按新空间生成，不混用新旧向量。没有搬移或删除用户照片。
 
 Whisper Small Q5_1由vendored whisper.cpp v1.9.5执行；Java生命周期读写锁避免解码、取消、释放之间的悬空native指针。助手服务与MinutesEngine共用解码器，VAD和可选声纹仍复用原sherpa依赖。模型首次复制到私有目录前验证SHA，流式写入与原子提交；单次输入不超过30秒。RecognitionService 根据麦克风输入或传入 PCM 分别使用 microphone / mediaProcessing 前台服务类型，识别会话持有最长 240 秒 PARTIAL_WAKE_LOCK，完成或取消时释放并移除通知；保留四线程 native 解码，不修改系统后台白名单。
+
+## December 2026 source update
+
+Workspace stores planner items and project records. RuntimeService uses TurnMemoryContext and AssistantAwareness to supply bounded context to eligible assistant turns. The optional Lark CLI build uses the pinned upstream revision and Keystore overlay described in tools/feishu-cli/README.md. This source update has not undergone a unified APK or ROM build and device acceptance.

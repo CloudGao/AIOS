@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="os.aios.miniapp" android:versionCode="1" android:versionName="1.0">
  <uses-permission android:name="android.permission.INTERNET"/>
+ <uses-permission android:name="android.permission.WAKE_LOCK"/>
  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
  <permission android:name="os.aios.permission.MANAGE_MINIAPPS" android:protectionLevel="signature"/>
  <permission android:name="os.aios.permission.READ_MINIAPP_LAUNCHER" android:protectionLevel="signature|knownSigner" android:knownCerts="@array/miniapp_launcher_known_certs"/>

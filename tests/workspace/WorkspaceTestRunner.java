@@ -24,6 +24,7 @@ public final class WorkspaceTestRunner extends Instrumentation {
         getTargetContext().deleteDatabase(database);getTargetContext().deleteDatabase("context-test-"+database);delete(new java.io.File(getTargetContext().getFilesDir(),"skills-tests/"+database));store=new WorkspaceStore(getTargetContext(),database);runCases();out.putString("stream","PASS: "+assertions+" Android SQLite/Markdown assertions\n");finish(-1,out);
     }catch(Throwable e){out.putString("stream","FAIL: "+android.util.Log.getStackTraceString(e));finish(0,out);}finally{if(store!=null)store.close();getTargetContext().deleteDatabase(database);}}
     private void runCases()throws Exception{
+        assertions+=PlannerAcceptance.run(getTargetContext());
         assertions+=LiveSessionTests.run(store);
         assertions+=WorkspaceSkillTests.run(store);
         assertions+=LegacySkillMigrationTests.run(getTargetContext());
@@ -111,7 +112,7 @@ public final class WorkspaceTestRunner extends Instrumentation {
             try(WorkspaceStore upgraded=new WorkspaceStore(getTargetContext(),name)){
                 JSONObject task=upgraded.call("task.list",new JSONObject()).getJSONObject("data").getJSONArray("items").getJSONObject(0);
                 check(task.getString("content_md").equals("- [x] 人工记录")&&task.getString("status").equals("done"),"v1 user content and completion preserved");
-                check(upgraded.getReadableDatabase().getVersion()==12,"v1 upgraded to v12");
+                check(upgraded.getReadableDatabase().getVersion()==14,"v1 upgraded to v14");
                 check(upgraded.call("memory.search",p("query","中文")).getJSONObject("data").getJSONArray("items").length()==0,"legacy project memory stays outside phone default scope");
                 rejected(()->upgraded.call("memory.search",p("query","中文","project_id",WorkspaceMemory.LEGACY_PROJECT)),"phone API rejects legacy project scope");
                 JSONObject legacy=upgraded.require(upgraded.getReadableDatabase(),"memories","legacy-memory");

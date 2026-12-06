@@ -290,6 +290,12 @@ final class CodexProcess implements AutoCloseable {
     }catch(Exception e){try{send(new JSONObject().put("id",request.get("id")).put("error",new JSONObject().put("code",-32000).put("message","Tool request rejected")));}catch(Exception ignored){}}}
     void finishTool(JSONObject request,JSONObject p,JSONObject result)throws Exception {
             boolean success="succeeded".equals(result.optString("state"))||result.optBoolean("executed",false);
+            // A durable MiniApp request accepted for execution is not a failed tool call.
+            // Keep its queued/running receipt intact: submission does not prove a business commit.
+            if(p.optString("tool").equals("aios_phone_action")&&p.optJSONObject("arguments")!=null
+                &&java.util.Set.of("miniapp.data.read","miniapp.data.write","miniapp.data.status").contains(p.getJSONObject("arguments").optString("capability"))
+                &&java.util.Set.of("queued","running").contains(result.optString("state"))
+                &&!result.optString("request_id").isEmpty())success=true;
             // Accepted document jobs are successful submissions; their result is still pending.
             if(p.optString("tool").equals("aios_phone_action")
                 &&p.optJSONObject("arguments")!=null
@@ -351,7 +357,11 @@ final class CodexProcess implements AutoCloseable {
     }
     JSONObject threadConfig()throws Exception{
         if(fixtureMode)return new JSONObject();
-        if(providerCatalog!=null)return new JSONObject().put("model_catalog_json",providerCatalog.getAbsolutePath());
+        if(providerCatalog!=null){
+            JSONObject config=new JSONObject().put("model_catalog_json",providerCatalog.getAbsolutePath());
+            if(new ProviderStore(context).officialOpenAI())config.put("features.fast_mode",true);
+            return config;
+        }
         // Remote catalogs can require code-mode-only even when the feature is disabled.
         // Android currently implements direct tools, using the supported custom-catalog option.
         // Preserve the server's model IDs/limits; change only the host tool presentation.

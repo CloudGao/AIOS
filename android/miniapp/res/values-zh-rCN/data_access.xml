@@ -1,0 +1,4 @@
+<resources>
+    <string name="mini_data_request_error">无法处理小程序数据请求，请检查接口声明和请求状态。</string>
+    <string name="mini_data_storage_error">无法保存小程序请求状态，请先查询原请求，再决定是否重试。</string>
+</resources>

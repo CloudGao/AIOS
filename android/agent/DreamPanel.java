@@ -124,7 +124,7 @@ final class DreamPanel {
    String ref=refs.getString(i);int colon=ref.lastIndexOf(':');String session=colon<0?ref:ref.substring(0,colon);
    p.addView(AiosUi.settingRow(a,"chat","来源会话 "+(i+1),null,null,i==0,i==refs.length()-1,()->a.startActivity(new Intent(a,MainActivity.class).putExtra("workspace_tab","sessions").putExtra("workspace_session",session))));
   }
-  if(c.optString("status").equals("memory_candidate"))p.addView(AiosUi.actions(a,AiosUi.textButton(a,"到长期记忆中确认或修改",()->a.startActivity(new Intent(a,MainActivity.class).putExtra("workspace_tab","settings").putExtra("workspace_page","memories")))));
+  if(c.optString("kind").equals("memory"))p.addView(AiosUi.actions(a,AiosUi.textButton(a,a.getString(R.string.dream_memory_manage),()->a.startActivity(new Intent(a,MainActivity.class).putExtra("workspace_tab","settings").putExtra("workspace_page","memories")))));
   String status=c.optString("status");if(status.equals("pending")||status.equals("deferred")){
    View primary;
    if(direct(c)){

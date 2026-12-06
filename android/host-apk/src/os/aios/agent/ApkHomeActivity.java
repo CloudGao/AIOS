@@ -29,7 +29,7 @@ public final class ApkHomeActivity extends MainActivity {
     private final Runnable refresh=this::loadScreens;
 
     @Override public void onCreate(Bundle state){
-        selectedPage=state==null?0:Math.max(-1,Math.min(1,state.getInt("apk_home_page",state.getBoolean("apk_screen_home",true)?0:1)));screens=selectedPage==0;
+        selectedPage=state==null?1:Math.max(-1,Math.min(1,state.getInt("apk_home_page",state.getBoolean("apk_screen_home",true)?0:1)));screens=selectedPage==0;
         super.onCreate(state);
         android.content.SharedPreferences prefs=getSharedPreferences("apk-onboarding",0);
         boolean upgraded=false;
@@ -68,7 +68,7 @@ public final class ApkHomeActivity extends MainActivity {
     @Override protected void onResume(){super.onResume();resumed=true;registerReceiver(homeChanges,new android.content.IntentFilter(os.aios.workspace.WorkspaceStore.CHANGED),android.content.Context.RECEIVER_NOT_EXPORTED);selectPage(selectedPage,false);}
     @Override protected void onPause(){unregisterReceiver(homeChanges);resumed=false;refreshHandler.removeCallbacks(refresh);if(pages!=null)pages.moveTo(selectedPage,false);super.onPause();}
     @Override protected void onSaveInstanceState(Bundle state){state.putInt("apk_home_page",selectedPage);state.putBoolean("apk_screen_home",screens);super.onSaveInstanceState(state);}
-    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);selectPage(true);}
+    @Override protected void onNewIntent(Intent intent){boolean workspaceRequest=intent.hasExtra("workspace_tab");super.onNewIntent(intent);selectPage(!workspaceRequest);}
     @Override public void onBackPressed(){if(!screens){selectPage(true);return;}super.onBackPressed();}
     @Override protected void onDestroy(){refreshHandler.removeCallbacks(refresh);worker.shutdownNow();releaseFrames();super.onDestroy();}
     private void releaseFrames(){for(ImageView image:images.values())image.setImageDrawable(null);for(Bitmap bitmap:bitmaps)bitmap.recycle();bitmaps.clear();}

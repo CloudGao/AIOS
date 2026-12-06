@@ -36,7 +36,6 @@ final class WorkspaceMemory {
             // Pre-tokenized CJK unigrams+bigrams and Latin words; FTS4 works on Android SQLite.
             db.execSQL("CREATE VIRTUAL TABLE memory_fts USING fts4(doc_key,kind,ref_id,session_id,body,tokens,notindexed=doc_key,notindexed=kind,notindexed=ref_id,notindexed=session_id,notindexed=body,tokenize=simple)");
             migrateUsage(db);
-            db.execSQL("INSERT OR IGNORE INTO settings VALUES('memory_auto_save','false')");
             WorkspaceMemory m=new WorkspaceMemory(store,db);
             JSONArray old=store.rows(db,"SELECT * FROM memories");
             for(int i=0;i<old.length();i++){
@@ -48,6 +47,81 @@ final class WorkspaceMemory {
             JSONArray sessions=store.rows(db,"SELECT id FROM sessions");
             for(int i=0;i<sessions.length();i++)m.indexSession(sessions.getJSONObject(i).getString("id"));
         }catch(Exception error){throw new IllegalStateException("Memory migration failed",error);}
+    }
+    static void migrateAutomatic(WorkspaceStore store,SQLiteDatabase db){
+        try{
+            Set<String> columns=new HashSet<>();
+            try(Cursor c=db.rawQuery("PRAGMA table_info(memories)",null)){while(c.moveToNext())columns.add(c.getString(c.getColumnIndexOrThrow("name")));}
+            if(!columns.contains("evidence_type")){
+                db.execSQL("ALTER TABLE memories ADD COLUMN evidence_type TEXT NOT NULL DEFAULT 'explicit'");
+                db.execSQL("UPDATE memories SET evidence_type='inferred' WHERE origin='ai'");
+            }
+            if(!columns.contains("confidence")){
+                db.execSQL("ALTER TABLE memories ADD COLUMN confidence TEXT NOT NULL DEFAULT 'high'");
+                db.execSQL("UPDATE memories SET confidence='low' WHERE origin='ai'");
+            }
+            db.delete("settings","key='memory_auto_save'",null);
+            WorkspaceMemory m=new WorkspaceMemory(store,db);
+            JSONArray candidates=m.rows("SELECT * FROM memories WHERE state='candidate'");
+            for(int i=0;i<candidates.length();i++){
+                JSONObject old=candidates.getJSONObject(i);String id=old.getString("id");
+                JSONArray sources=m.rows("SELECT session_id,message_id FROM memory_sources WHERE memory_id=?",id);
+                boolean allowed=sources.length()>0&&m.rows("SELECT 1 FROM memory_tombstones WHERE fingerprint=?",old.getString("fingerprint")).length()==0;
+                for(int j=0;j<sources.length();j++){
+                    JSONObject source=sources.getJSONObject(j);String sid=source.getString("session_id");
+                    try{m.validateSource(sid,source.optString("message_id"));}catch(IllegalArgumentException missing){allowed=false;}
+                    if(m.blocked(sid,source.optString("message_id")))allowed=false;
+                }
+                if(old.optLong("valid_until")>0&&old.getLong("valid_until")<=WorkspaceStore.now())allowed=false;
+                db.execSQL("UPDATE memories SET state=? WHERE id=?",new Object[]{allowed?"active":"superseded",id});
+                if(!allowed)db.execSQL("UPDATE memories SET content='' WHERE id=?",new Object[]{id});
+                store.touch(db,"memories",id);m.indexMemory(id);m.change(id,allowed?"auto_save":"suppressed");
+            }
+            // Old proposals may target stale revisions. Re-read their original evidence instead.
+            db.execSQL("UPDATE dream_sources SET processed=0,weekly_processed=0 WHERE session_id IN (SELECT s.session_id FROM dream_change_sources s JOIN dream_changes c ON c.id=s.change_id WHERE c.kind='memory' AND c.status IN ('pending','deferred'))");
+            db.execSQL("UPDATE dream_changes SET status='suppressed',dedupe=dedupe||':legacy:'||id,receipt='{\"reason\":\"automatic_memory_recheck\"}' WHERE kind='memory' AND status IN ('pending','deferred','memory_candidate')");
+        }catch(Exception e){throw new IllegalStateException("Automatic memory migration failed",e);}
+    }
+    private void evidence(ContentValues values,JSONObject p,boolean automatic)throws Exception{
+        String type=p.optString("evidence_type",automatic?"inferred":"explicit");
+        String confidence=p.optString("confidence",automatic?"medium":"high");
+        if(!Set.of("explicit","inferred").contains(type)||!Set.of("high","medium","low").contains(confidence))throw new IllegalArgumentException(store.appContext().getString(os.aios.core.R.string.memory_evidence_invalid));
+        values.put("evidence_type",type);values.put("confidence",confidence);
+    }
+    private String reference(JSONObject r)throws Exception{
+        return "[evidence_type="+r.getString("evidence_type")+", confidence="+r.getString("confidence")+"] "+r.getString("content");
+    }
+    /** Both live learning and Dream use these guards; source lists are host-bound for Dream. */
+    JSONObject automatic(JSONObject p,JSONArray sources)throws Exception{
+        if(sources.length()==0)throw new IllegalArgumentException(store.appContext().getString(os.aios.core.R.string.memory_source_required));
+        for(int i=0;i<sources.length();i++){
+            JSONObject source=sources.getJSONObject(i);String sid=source.getString("session_id"),mid=source.optString("message_id");
+            validateSource(sid,mid);if(blocked(sid,mid))return result("suppressed",true).put("reason","forgotten_source");
+        }
+        JSONObject args=new JSONObject(p.toString());args.put("source_session_id",sources.getJSONObject(0).getString("session_id")).put("source_message_id",sources.getJSONObject(0).optString("message_id"));
+        JSONObject saved;
+        if(!args.has("id"))saved=create(args,true);
+        else{
+            String id=args.getString("id");JSONObject old=get(id);store.revision(old,args);
+            if(!active(old)||old.optInt("user_edited")==1)return result("suppressed",true).put("reason","protected_memory");
+            ContentValues v=new ContentValues();metadata(v,args,old);evidence(v,args,true);
+            if(old.optString("evidence_type").equals("explicit")&&!v.getAsString("evidence_type").equals("explicit"))return result("suppressed",true).put("reason","explicit_fact_priority");
+            String content=WorkspaceStore.text(args,"content",100000,false),fp=fingerprint(content,v.getAsString("scope_type"),v.getAsString("scope_id"));
+            if(rows("SELECT 1 FROM memory_tombstones WHERE fingerprint=?",fp).length()>0)return result("suppressed",true).put("reason","forgotten_content");
+            if(rows("SELECT id FROM memories WHERE fingerprint=? AND state='active' AND id<>?",fp,id).length()>0)return result("suppressed",true).put("reason","duplicate_memory");
+            if(!fp.equals(old.getString("fingerprint"))){
+                // Invalidate prior context without erasing the evidence needed for later revisions.
+                db.execSQL("INSERT OR IGNORE INTO memory_tombstones VALUES(?,?)",new Object[]{old.getString("fingerprint"),WorkspaceStore.now()});
+                db.execSQL("DELETE FROM session_summaries");
+            }
+            v.put("content",content);v.put("fingerprint",fp);v.put("origin","ai");v.put("source_session_id",args.getString("source_session_id"));
+            db.update("memories",v,"id=?",new String[]{id});store.touch(db,"memories",id);indexMemory(id);change(id,"auto_update");saved=get(id);
+        }
+        if(!saved.optBoolean("suppressed")){
+            for(int i=0;i<sources.length();i++){JSONObject source=sources.getJSONObject(i);source(saved.getString("id"),source.getString("session_id"),source.optString("message_id"));}
+            return get(saved.getString("id"));
+        }
+        return saved;
     }
     static void migrateUsage(SQLiteDatabase db){
         db.execSQL("CREATE TABLE IF NOT EXISTS memory_context_usage(session_id TEXT NOT NULL,memory_id TEXT NOT NULL REFERENCES memories(id) ON DELETE CASCADE,PRIMARY KEY(session_id,memory_id))");
@@ -131,11 +205,11 @@ final class WorkspaceMemory {
     private JSONObject get(String id)throws Exception{JSONObject r=row(id);if(r.getString("state").equals("deleted"))throw new IllegalArgumentException("Memory deleted");return r.put("sources",rows("SELECT session_id,message_id FROM memory_sources WHERE memory_id=?",id));}
     private JSONObject create(JSONObject p,boolean proposed)throws Exception{
         String content=WorkspaceStore.text(p,"content",100000,false),session=WorkspaceStore.nullable(p,"source_session_id"),message=p.optString("source_message_id","");validateSource(session,message);
-        ContentValues v=store.base(WorkspaceStore.id());metadata(v,p,null);String fp=fingerprint(content,v.getAsString("scope_type"),v.getAsString("scope_id"));
+        ContentValues v=store.base(WorkspaceStore.id());metadata(v,p,null);evidence(v,p,proposed);String fp=fingerprint(content,v.getAsString("scope_type"),v.getAsString("scope_id"));
         if(proposed&&(rows("SELECT 1 FROM memory_tombstones WHERE fingerprint=?",fp).length()>0||blocked(session,message)))return result("suppressed",true);
         JSONArray existing=rows("SELECT id FROM memories WHERE fingerprint=? AND state IN ('active','candidate') ORDER BY created_at LIMIT 1",fp);
         if(existing.length()>0){String id=existing.getJSONObject(0).getString("id");if(session!=null)source(id,session,message);if(!proposed&&row(id).getString("state").equals("candidate")){db.execSQL("UPDATE memories SET state='active',origin='explicit' WHERE id=?",new Object[]{id});store.touch(db,"memories",id);indexMemory(id);change(id,"accept");}return get(id).put("duplicate",true);}
-        String state="active";if(proposed){state="candidate";if(p.optBoolean("explicit_fact",false)&&rows("SELECT 1 FROM settings WHERE key='memory_auto_save' AND value='true'").length()>0)state="active";}
+        String state="active";
         v.put("content",content);v.put("fingerprint",fp);v.put("source_session_id",session);v.put("origin",proposed?"ai":"explicit");v.put("state",state);v.put("updated_at",WorkspaceStore.now());
         db.insertOrThrow("memories",null,v);String id=v.getAsString("id");if(session!=null)source(id,session,message);indexMemory(id);change(id,proposed?"propose":"create");return get(id);
     }
@@ -220,11 +294,11 @@ final class WorkspaceMemory {
         LinkedHashSet<String> taskIds=new LinkedHashSet<>();for(int i=0;i<tasks.length();i++)taskIds.add(tasks.getJSONObject(i).getString("id"));
         JSONArray entries=new JSONArray();StringBuilder text=new StringBuilder();Set<String> used=new HashSet<>();
         JSONArray core=rows("SELECT * FROM memories WHERE state='active' ORDER BY pinned DESC,CASE kind WHEN 'preference' THEN 0 WHEN 'convention' THEN 1 ELSE 2 END,updated_at DESC,id");
-        for(int i=0;i<core.length();i++){JSONObject r=core.getJSONObject(i);boolean scoped=matchesScope(r,task)||r.optString("scope_type").equals("task")&&taskIds.contains(r.optString("scope_id"));if(active(r)&&scoped&&(r.getInt("pinned")==1||r.getString("kind").equals("preference")||r.getString("kind").equals("convention"))){if(addContext(text,entries,"memory",r.getString("id"),r.getString("content"),Math.min(2000,budget/3)))used.add(r.getString("id"));}}
+        for(int i=0;i<core.length();i++){JSONObject r=core.getJSONObject(i);boolean scoped=matchesScope(r,task)||r.optString("scope_type").equals("task")&&taskIds.contains(r.optString("scope_id"));if(active(r)&&scoped&&(r.getInt("pinned")==1||r.getString("kind").equals("preference")||r.getString("kind").equals("convention"))){if(addContext(text,entries,"memory",r.getString("id"),reference(r),Math.min(2000,budget/3)))used.add(r.getString("id"));}}
         for(int i=0;i<tasks.length();i++){JSONObject t=tasks.getJSONObject(i);addContext(text,entries,"task",t.getString("id"),t.getString("title")+"\n状态："+t.getString("status")+"\n"+t.getString("content_md")+"\n"+t.optString("ai_progress"),Math.min(budget,4000));}
         JSONArray summaries=rows("SELECT * FROM session_summaries WHERE id=?",session);if(summaries.length()>0&&!blocked(session,"")){JSONObject s=summaries.getJSONObject(0);addContext(text,entries,"summary",session,s.getString("content"),Math.min(budget,4500));}
         JSONObject args=new JSONObject().put("query",query).put("limit",12).put("task_id",task);
-        JSONArray relevant=search(args,false).getJSONArray("items");for(int i=0;i<relevant.length();i++){JSONObject r=relevant.getJSONObject(i);if(used.add(r.getString("id")))addContext(text,entries,"memory",r.getString("id"),row(r.getString("id")).getString("content"),budget);}
+        JSONArray relevant=search(args,false).getJSONArray("items");for(int i=0;i<relevant.length();i++){JSONObject r=relevant.getJSONObject(i);if(used.add(r.getString("id")))addContext(text,entries,"memory",r.getString("id"),reference(row(r.getString("id"))),budget);}
         JSONArray history=search(args,true).getJSONArray("items");for(int i=0;i<history.length();i++){JSONObject r=history.getJSONObject(i);addContext(text,entries,"history",r.getString("session_id")+"/"+r.getString("id"),r.getString("snippet"),budget);}
         JSONObject meta=rows("SELECT * FROM memory_meta WHERE id=1").getJSONObject(0);
         Set<String> provenance=new LinkedHashSet<>();
@@ -255,13 +329,13 @@ final class WorkspaceMemory {
             String state=p.optString("state","active");if(!Set.of("active","candidate","superseded","all").contains(state))throw new IllegalArgumentException("Invalid memory state");
             return result("items",rows("SELECT * FROM memories WHERE "+(state.equals("all")?"state<>'deleted'":"state=?")+" ORDER BY pinned DESC,updated_at DESC,id",state.equals("all")?new String[]{}:new String[]{state}));}
         case "memory.create":return create(p,false);
-        case "memory.propose":return create(p,true);
+        case "memory.propose":if(!p.has("source_session_id")||p.optString("source_session_id").isBlank())throw new IllegalArgumentException(store.appContext().getString(os.aios.core.R.string.memory_source_required));return automatic(p,new JSONArray().put(new JSONObject().put("session_id",p.getString("source_session_id")).put("message_id",p.optString("source_message_id"))));
         case "memory.delete":return delete(id,p);
         case "memory.update":{
             JSONObject old=get(id);store.revision(old,p);ContentValues v=new ContentValues();metadata(v,p,old);
             String content=p.has("content")?WorkspaceStore.text(p,"content",100000,false):old.getString("content");
             if(!content.equals(old.getString("content"))||!v.getAsString("scope_type").equals(old.getString("scope_type"))||!v.getAsString("scope_id").equals(old.getString("scope_id")))suppress(old);
-            v.put("content",content);v.put("fingerprint",fingerprint(content,v.getAsString("scope_type"),v.getAsString("scope_id")));v.put("origin","user_edit");v.put("user_edited",1);v.put("last_verified_at",WorkspaceStore.now());
+            v.put("content",content);v.put("fingerprint",fingerprint(content,v.getAsString("scope_type"),v.getAsString("scope_id")));v.put("origin","user_edit");v.put("user_edited",1);if(p.has("content"))evidence(v,p,false);v.put("last_verified_at",WorkspaceStore.now());
             db.update("memories",v,"id=?",new String[]{id});store.touch(db,"memories",id);indexMemory(id);change(id,"update");return get(id);}
         case "memory.resolve":{
             JSONObject old=get(id);store.revision(old,p);if(!old.getString("state").equals("candidate"))throw new IllegalArgumentException("Memory is not pending");

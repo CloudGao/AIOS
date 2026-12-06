@@ -1,0 +1,15 @@
+<resources>
+    <string name="invalid_screen_policy">未知屏幕策略。</string>
+    <string name="screen_binding_capacity">请求的屏幕数量超出此任务限制。</string>
+    <string name="screen_binding_not_available">请先启用保留现场，再绑定当前屏幕。</string>
+    <string name="screen_binding_owner_or_state_changed">只能绑定本会话拥有且活动中的屏幕，请刷新屏幕列表。</string>
+    <string name="screen_context_lost">原屏幕现场已丢失，请核对任务后明确重置现场。</string>
+    <string name="screen_execution_not_running">只有正在执行的任务可以更改本次屏幕保留策略。</string>
+    <string name="screen_execution_not_stopped">执行尚未停止，或仍有未确认的动作结果。</string>
+    <string name="screen_retention_not_in_rule">此自动化未设置跨次保留屏幕。</string>
+    <string name="screen_retention_requires_screen_mode">保留现场需要启用任务的屏幕能力。</string>
+    <string name="screen_retention_requires_ui_capability">保留现场需要界面操作授权。</string>
+    <string name="screen_rule_busy">自动化已有现场或待执行任务，请核对后再绑定屏幕。</string>
+    <string name="screen_rule_revision_conflict">自动化已更改，请重新读取后再修改现场。</string>
+    <string name="screen_stop_execution_first">请先暂停当前执行，等待停止后再更改屏幕保留设置。</string>
+</resources>

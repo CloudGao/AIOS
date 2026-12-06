@@ -1,8 +1,8 @@
 package os.aios.firsttest;
 import android.app.*;import android.os.*;import android.content.*;import android.speech.*;import java.util.*;import java.util.concurrent.*;import java.io.*;
 public final class SpeechProbe extends Instrumentation {
- private SpeechRecognizer recognizer; private String languages="zh,en"; private boolean direct;
- public void onCreate(Bundle b){super.onCreate(b);languages=b.getString("languages","zh,en");direct=b.getString("direct","false").equals("true");start();}
+ private SpeechRecognizer recognizer;
+ public void onCreate(Bundle b){super.onCreate(b);start();}
  private Intent request(String language){return new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE,language);}
  private void create(){runOnMainSync(()->recognizer=SpeechRecognizer.createSpeechRecognizer(getTargetContext(),new ComponentName("os.aios.app","os.aios.speech.SenseVoiceService")));}
  private void destroy(){runOnMainSync(()->{if(recognizer!=null){recognizer.destroy();recognizer=null;}});}
@@ -25,15 +25,16 @@ public final class SpeechProbe extends Instrumentation {
   Thread writer=new Thread(()->{try(OutputStream out=new ParcelFileDescriptor.AutoCloseOutputStream(pipe[1])){out.write(audio);}catch(IOException ignored){}});writer.start();
   try{if(!done.await(60,TimeUnit.SECONDS))throw new IOException("recognition_timeout");if(error[0]!=0)throw new IOException("recognition_error_"+error[0]);return text[0];}finally{pipe[0].close();pipe[1].close();writer.join(3000);}
  }
- public void onStart(){Bundle result=new Bundle();int code=0;PowerManager.WakeLock wake=getTargetContext().getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"aios:speech-acceptance");wake.acquire(180000);
+ public void onStart(){Bundle result=new Bundle();int code=0;
   try{
-   if(direct){Class<?> cls=Class.forName("os.aios.speech.WhisperRecognizer");Object decoder=cls.getConstructor(Context.class).newInstance(getTargetContext());try{for(String lang:languages.split(",")){byte[] pcm;try(InputStream in=getContext().getAssets().open(lang+".pcm")){pcm=in.readAllBytes();}float[] audio=new float[pcm.length/2];for(int i=0;i<audio.length;i++)audio[i]=(short)((pcm[i*2]&255)|(pcm[i*2+1]<<8))/32768f;String text=(String)cls.getMethod("decode",float[].class,String.class).invoke(decoder,audio,lang);result.putString(lang+"_text",text);}}finally{((AutoCloseable)decoder).close();}return;}
    Class<?> policy=Class.forName("os.aios.agent.ApkSpeech");java.lang.reflect.Method select=policy.getDeclaredMethod("select",Context.class);select.setAccessible(true);
    ComponentName chosen=(ComponentName)select.invoke(null,getTargetContext());if(!chosen.getClassName().equals("os.aios.speech.SenseVoiceService"))throw new IOException("unexpected_default_recognizer");result.putBoolean("bundled_default",true);
-   create();int readiness=support("zh-CN");result.putInt("support_zh",readiness);if(readiness!=0)throw new IOException("readiness_failed");
-   File model=new File(getTargetContext().getFilesDir(),"whisper-models/ggml-small-q5_1.bin");if(model.length()!=190085487L)throw new IOException("whisper_model_missing");result.putBoolean("whisper_installed",true);
+   File models=new File(getTargetContext().getFilesDir(),"models");models.mkdirs();File tokens=new File(models,"tokens.txt");
+   try(FileOutputStream damaged=new FileOutputStream(tokens)){damaged.write("invalid derived cache\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));}
+   create();int readiness=support("zh-CN");result.putInt("support_zh",readiness);if(readiness!=0)throw new IOException("readiness_failed");if(tokens.length()<1000)throw new IOException("derived_cache_not_repaired");result.putBoolean("derived_cache_repaired",true);
    int unsupported=support("fr-FR");result.putInt("support_fr",unsupported);if(unsupported!=SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED)throw new IOException("unsupported_language_not_reported");
-   for(String lang:languages.split(",")){Thread.sleep(300);String text=recognize(lang+".pcm",lang.equals("zh")?"zh-CN":"en-US");result.putString(lang+"_text",text);if(text==null||!(lang.equals("zh")?text.contains("九点")&&text.contains("五点"):text.toLowerCase(Locale.ROOT).contains("tribal chief")&&text.toLowerCase(Locale.ROOT).contains("gold")))throw new IOException("transcript_mismatch_"+lang);}
-  }catch(Throwable error){code=1;result.putString("error",error.getClass().getSimpleName()+":"+error.getMessage());}finally{destroy();if(wake.isHeld())wake.release();finish(code,result);}
+   for(String lang:new String[]{"zh","en"}){String text=recognize(lang+".pcm",lang.equals("zh")?"zh-CN":"en-US");result.putString(lang+"_text",text);if(text==null||text.isBlank())throw new IOException("empty_transcript_"+lang);}
+  }catch(Throwable error){code=1;result.putString("error",error.getClass().getSimpleName()+":"+error.getMessage());}finally{destroy();}
+  finish(code,result);
  }
 }

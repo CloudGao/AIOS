@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_semantic_invalid_request">界面观察参数或元素引用无效。请重新读取当前界面树，使用返回的引用和对应观察凭据，或检查查询参数。</string>
+</resources>

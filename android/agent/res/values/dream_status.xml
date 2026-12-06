@@ -20,11 +20,11 @@
     <string name="dream_status_preparing">Preparing review sources and model</string>
     <string name="dream_status_submitted">Review submitted; waiting for the model result</string>
     <string name="dream_status_complete_empty">Review complete; no new changes proposed</string>
-    <string name="dream_status_complete_changes">Review complete. See records for skill publication and proposals awaiting confirmation.</string>
+    <string name="dream_status_complete_changes">Review complete. See records for saved memories, skill publication and pending task suggestions.</string>
     <string name="dream_status_prepare_failed">Review preparation failed; limited retries apply. Sources retained.</string>
     <string name="dream_status_result_failed">Review result failed or could not be validated; sources retained, request not repeated</string>
     <string name="dream_status_model_unavailable">Choose an available review model supporting low reasoning</string>
-    <string name="dream_policy_explanation">Automatic reviews wait for charging, network and screen off. Verified skills publish automatically; memories and tasks require confirmation.</string>
+    <string name="dream_policy_explanation">Automatic review waits for charging, network and idle time. Skills and memories are saved automatically after checks; tasks require confirmation.</string>
     <string name="dream_schedule_diagnostics">Schedule registered: %1$s\nLast dispatch: %2$s\nLast execution check: %3$s</string>
     <string name="dream_diagnostics_unavailable">Schedule diagnostics are unavailable</string>
     <string name="dream_time_none">None recorded</string>
@@ -32,4 +32,5 @@
     <string name="dream_state_publish_retry">Skill publication needs retry</string>
     <string name="dream_state_unverified">Skill evidence needs verification</string>
     <string name="dream_status_validation_failed">The model replied, but the review result failed validation; sources retained</string>
+    <string name="dream_memory_manage">Manage memories</string>
 </resources>

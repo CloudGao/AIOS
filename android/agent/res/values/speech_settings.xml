@@ -1,0 +1,21 @@
+<resources>
+    <string name="speech_settings_title">Speech recognition</string>
+    <string name="speech_settings_summary">Choose recognition and edit vocabulary</string>
+    <string name="speech_original">Existing recognition service (default)</string>
+    <string name="speech_cloud">OpenAI cloud recognition</string>
+    <string name="speech_cloud_info">Cloud recognition sends recordings and the words below to OpenAI and incurs API charges. It uses the saved official OpenAI API key independently of the chat model. Each recording is limited to 30 seconds. Errors do not automatically switch services. Leaving voice input cancels it.</string>
+    <string name="speech_words_title">Vocabulary hints</string>
+    <string name="speech_words_hint">One term per line, for example AIOS or Codex</string>
+    <string name="speech_words_info">Up to 64 relevant terms, 64 characters each and 2048 characters total. These are hints, not forced replacements. They currently apply only to OpenAI recognition; the bundled offline recognizer does not support this vocabulary. No public dictionary is downloaded automatically.</string>
+    <string name="speech_save">Save</string>
+    <string name="speech_saved">Saved. Applies to the next voice input.</string>
+    <string name="speech_save_failed">Could not save speech settings. Please try again.</string>
+    <string name="speech_words_invalid">Use at most 64 terms, 64 characters each and 2048 total; omit control characters and angle brackets.</string>
+    <string name="speech_key_missing">Configure an official OpenAI API key in Accounts, or select the existing recognition service.</string>
+    <string name="speech_auth_failed">OpenAI denied transcription. Check API credentials and permissions.</string>
+    <string name="speech_quota">OpenAI quota or rate limit reached. Check API billing or try later.</string>
+    <string name="speech_model_unavailable">The transcription model is unavailable for this API account.</string>
+    <string name="speech_request_failed">Cloud transcription failed or timed out. Nothing was sent to the conversation; try again or change recognition in Settings.</string>
+    <string name="speech_capture_failed">Could not record audio. Check microphone availability and try again.</string>
+    <string name="speech_too_long">Recording reached 30 seconds. Please use a shorter message; no partial message was sent.</string>
+</resources>

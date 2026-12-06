@@ -22,10 +22,14 @@ final class UiSessionController {
     int epoch, displayId=-1;
     boolean nativeActive, initialBlockSeen, destroyed, permissionHandoff, permissionTaskMoved, mirrorUserControl;
     long backgroundSince, promptSince, permissionSince, observedAt, pausedSince, ownerStoppedSince, lastUserInteraction, ownerCheckedAt;boolean ownerStopped;
+    String retention="idle";boolean retentionLost;JSONObject scheduledLifecycle=new JSONObject();
     int blockReason=-1;String blockingPackage="",packagesTarget="";List<String> controlPackages=Collections.emptyList();
     UiObservationFrame observationFrame;
     boolean permissionSeen, permissionPresent, permissionVisible;
     String permissionPhase="none";
+    String permissionPagePackage="";
+    boolean installHandoff;
+    final java.util.Set<Integer> permissionTaskIds=new java.util.HashSet<>();
     boolean anchorReady;
     String anchorToken="";
     ScreenBackend.Session session;
@@ -42,6 +46,7 @@ final class UiSessionController {
         taskId=id;
         taskId=saved.getString("task_id",id); target=saved.getString("package","");
         taskName=saved.getString("task_name","");
+        retentionLost=saved.getBoolean("retention_lost",false)||saved.getString("retention","idle").equals("retain");retention="idle";
         creationRequest=saved.getString("creation_request","");
         permissionHandoff=false; // Live task observation, never a persisted promise that a dialog exists.
         if(saved.getBoolean("unfinished",false)) set("paused",permissionHandoff?"请在手机主屏处理应用权限；处理后返回 AIOS Control 继续任务":"服务已重启；任务暂停，继续后需重新读取页面");
@@ -57,16 +62,17 @@ final class UiSessionController {
         if(next.equals("paused")){if(!state.equals("paused")||pausedSince==0)pausedSince=SystemClock.elapsedRealtime();}else pausedSince=0;
         state=next;detail=message;
         saved.edit().putString("task_id",taskId).putString("package",target).putString("task_name",taskName).putString("creation_request",creationRequest)
-                .putBoolean("permission_handoff",permissionHandoff).putBoolean("unfinished",!next.equals("ready")&&!next.equals("closed")).apply();
+                .putString("retention",retention).putBoolean("retention_lost",retentionLost).putBoolean("permission_handoff",permissionHandoff).putBoolean("unfinished",!next.equals("ready")&&!next.equals("closed")).apply();
     }
     JSONObject status() throws Exception {
         JSONObject r=new JSONObject().put("backend",screenBackend.implementationId())
                 .put("mode","background").put("coordinate_space","display_pixels").put("bridge_protocol",4).put("session_id",taskId).put("state",state).put("detail",detail).put("task_id",taskId)
-                .put("user_state",userState()).put("block_reason",blockReason).put("blocking_package",blockingPackage).put("next_step",blockReason>=0?"User takeover is required for protected pages; resume rechecks system policy. The screen is released after five stopped minutes.":"")
+                .put("user_state",userState()).put("block_reason",blockReason).put("blocking_package",blockingPackage).put("next_step",blockReason>=0?service.getString(R.string.screen_retention_recovery):"")
+                .put("retention",retention).put("retention_lost",retentionLost).put("live_screen",session!=null&&displayId>0).put("mirror_user_control",mirrorUserControl).put("scheduled_lifecycle",scheduledLifecycle)
                 .put("package",target).put("task_name",taskName).put("display_id",displayId)
                 .put("requires_observation",observation.isEmpty()).put("generation",epoch)
                 .put("foreground",foreground()).put("max_concurrent_ui_tasks",UiSessionManager.MAX_ACTIVE).put("queue_position",manager.queuePosition(this)).put("waiting_for_session",manager.blockingOwner(this)).put("waiting_for_user_permission",permissionPresent).put("permission_dialog_visible",permissionVisible)
-                .put("permission_handoff_state",permissionPhase).put("permission_context_retained",permissionHandoff && session!=null);
+                .put("system_page_kind",installHandoff?"package_install":"permission").put("permission_handoff_state",permissionPhase).put("permission_context_retained",permissionHandoff && session!=null);
         JSONObject bound=AssistantConversation.uiOwner(service,taskId);r.put("conversation_id",bound.optString("conversation_id")).put("thread_id",bound.optString("thread_id"));
         if(session==null&&!creationRequest.isEmpty())r.put("release_state",screenBackend.releaseState(creationRequest,displayId).name().toLowerCase(java.util.Locale.ROOT));
         if(session!=null)r.put("width",session.getDisplaySize().getWidth()).put("height",session.getDisplaySize().getHeight());
@@ -82,7 +88,7 @@ final class UiSessionController {
     void enterMirrorUserControl(){handler.post(()->{
         if(session==null||!state.equals("active"))return;
         try{if(service.scheduledAssistants!=null){JSONObject grant=service.scheduledAssistants.internal("screen.takeover",new JSONObject().put("session_id",taskId));if(!grant.optBoolean("allowed")){android.widget.Toast.makeText(service,os.aios.core.DisplayText.clean(grant.optString("reason","等待共享屏幕资源")),android.widget.Toast.LENGTH_LONG).show();return;}}}catch(Exception e){android.util.Log.e("AIOSSchedule","Takeover refused",e);return;}
-        mirrorUserControl=true;invalidate();set("active","用户正在实时操作；助手继续前需重新读取页面");
+        retention="idle";mirrorUserControl=true;invalidate();set("active","用户正在实时操作；助手继续前需重新读取页面");
         try{session.notifyBlocked();}catch(Exception e){mirrorUserControl=false;fail(e);}
     });}
     void exitMirrorUserControl(){handler.post(()->{
@@ -113,9 +119,11 @@ final class UiSessionController {
     }
     void invalidate(){observation="";observationFrame=null;}
     void release(String next,String message) {
+        if(retention.equals("retain")&&!next.equals("closed"))retentionLost=true;
+        retention="idle";ownerStoppedSince=0;if(next.equals("closed"))retentionLost=false;
         int releasedDisplay=displayId;
         ++epoch;systemConsent=null;invalidate();nativeActive=false;displayId=-1;pendingIntent=null;permissionHandoff=false;permissionTaskMoved=false;
-        permissionPhase="none";permissionSeen=false;permissionPresent=false;permissionVisible=false;
+        permissionPhase="none";permissionPagePackage="";installHandoff=false;permissionTaskIds.clear();permissionSeen=false;permissionPresent=false;permissionVisible=false;
         finishPermissionAnchor();
         ScreenBackend.Session old=session;session=null;
         set(next,message);if(next.equals("closed")){ScheduledScreenRelease.after(service,taskId,releasedDisplay,creationRequest,creationRequest.isEmpty());AssistantConversation.releaseUiSession(service,taskId);}if(old!=null)old.close();
@@ -125,6 +133,17 @@ final class UiSessionController {
     JSONObject dispatch(JSONObject q) throws Exception {
         String op=q.getString("op");
         if(op.equals("status")){refreshPermissionState();return status();}
+        if(op.equals("retention")){
+            String value=q.getString("retention");
+            if(!Set.of("idle","retain").contains(value))throw new IllegalArgumentException(service.getString(R.string.screen_retention_invalid));
+            if(!Authorization.enabled(service))return Authorization.denied();
+            if(value.equals("idle")&&retentionLost){retentionLost=false;retention="idle";saved.edit().putString("retention","idle").putBoolean("retention_lost",false).apply();return status().put("executed",true);}
+            if(session==null||!state.equals("active")||mirrorUserControl)return blocked("session_unavailable");
+            JSONObject scheduled=service.scheduledAssistants==null?new JSONObject():service.scheduledAssistants.internal("screen.retention",new JSONObject().put("thread_id",AssistantConversation.uiOwner(service,taskId).optString("thread_id")).put("retention",value));
+            retention=scheduled.optBoolean("scheduled")?"idle":value;ownerStoppedSince=0;ownerCheckedAt=0;
+            saved.edit().putString("retention",retention).apply();
+            return status().put("executed",true).put("effective_retention",value).put("retention_scope",scheduled.optBoolean("scheduled")?"execution":"session");
+        }
         if(!java.util.Set.of("close","pause","handover").contains(op)){
             JSONObject unavailable=AgentCapabilities.guard(service,"screen.virtual."+op);
             if(unavailable!=null){invalidate();return unavailable.put("session_id",taskId);}
@@ -150,6 +169,7 @@ final class UiSessionController {
             release("paused","任务已暂停，已完成的操作保留");return status();
         }
         if(op.equals("resume")) {
+            if(retentionLost)return status().put("state","screen_context_lost").put("executed",false).put("detail",service.getString(R.string.screen_context_lost));
             refreshPermissionState();
             if(!state.equals("paused")||target.isEmpty()||(session!=null&&!permissionHandoff&&blockReason<0))return blocked("invalid_transition");
             if(permissionPresent || (permissionHandoff&&!permissionTaskMoved))return blocked("permission_pending");
@@ -164,10 +184,19 @@ final class UiSessionController {
         if(displayId<=0)return blocked("session_unavailable");
         if(!state.equals("active")||session==null||!nativeActive)return blocked("session_unavailable");
         if(foreground()){release("paused","用户正在前台使用应用，任务已暂停");return blocked("foreground_owned");}
+        if(op.equals("tree")&&UiSemanticTree.hasObservation(q)){
+            if(observationFrame==null||observationFrame.tree==null||observation.isEmpty()||!observation.equals(UiObservation.supplied(q.optString("observation_id"),q.optString("observation_token"),q.optString("observation")))||SystemClock.elapsedRealtime()-observedAt>60000)return blocked("observation_required");
+            return observationFrame.query(q);
+        }
         boolean input=Arrays.asList("tap","double_tap","long_press","swipe","gesture","text","back").contains(op);
         if(input && (observation.isEmpty() || !observation.equals(UiObservation.supplied(q.optString("observation_id"),q.optString("observation_token"),q.optString("observation")))))return blocked("observation_required");
         if(input){
             if(observationFrame==null||SystemClock.elapsedRealtime()-observedAt>60000)return blocked("observation_required");
+            if(q.has("ref")){
+                if(observationFrame.tree==null)throw new UiSemanticTree.Invalid("invalid_ref");
+                JSONObject fresh=service.nativeOperation(this,new JSONObject().put("op","tree"));
+                if(!fresh.has("windows")||fresh.optInt("width")!=observationFrame.width||fresh.optInt("height")!=observationFrame.height||!observationFrame.tree.sameTarget(q,fresh.getJSONArray("windows")))return blocked("observation_required");
+            }
             q=observationFrame.input(q);validateInput(q);invalidate();
         }
         if(op.equals("launch"))invalidate();
@@ -177,7 +206,9 @@ final class UiSessionController {
             if(op.equals("tree") && result.getJSONArray("windows").length()==0)return blocked("observation_unavailable");
             observationFrame=new UiObservationFrame(result);observedAt=SystemClock.elapsedRealtime();
             observation=UUID.randomUUID().toString();result.put("observation_id",observation).put("observation_token",observation).put("requires_observation",false);
+            if(op.equals("tree")){observationFrame.attach(result);result=observationFrame.publish(q);}
         }
+        ownerStoppedSince=0;
         return result.put("executed",true);
     }
     void validateInput(JSONObject q) throws Exception {
@@ -261,14 +292,14 @@ final class UiSessionController {
                         if(lease!=epoch||session!=value)return;nativeActive=false;invalidate();blockReason=reason;blockingPackage=pkg==null?"":pkg;
                         android.util.Log.w("AIOS_UI_SESSION","Native blocked session="+taskId+" reason="+reason+" package="+blockingPackage+" state="+state);
                         if(reason==ScreenBackend.BLOCK_REASON_DISALLOWED_ACTIVITY_LAUNCH
-                                && pkg!=null && pkg.equals(deviceTasks.permissionControllerPackage())) {
+                                && pkg!=null && (pkg.equals(deviceTasks.permissionControllerPackage())||isSystemInstaller(pkg))) {
                             if(permissionHandoff)return;
                             permissionHandoff=true;permissionTaskMoved=false;permissionSeen=false;
+                            permissionPagePackage=pkg;installHandoff=isSystemInstaller(pkg);permissionTaskIds.clear();
                             permissionPresent=false;permissionVisible=false;permissionPhase="opening";
                             permissionSince=SystemClock.elapsedRealtime();pendingIntent=null;
-                            set("paused","检测到权限请求，正在交回手机主屏；尚未确认弹窗显示");
                             permissionPhase="waiting_user";
-                            set("paused","应用需要系统权限，等待用户点击授权入口");
+                            set("paused",installHandoff?service.getString(R.string.install_handoff_waiting):service.getString(R.string.system_handoff_reason));
                         }
                         else if(mirrorUserControl && reason==ScreenBackend.BLOCK_REASON_CALLER_INITIATED){
                             set("active","用户正在实时操作；助手继续前需重新读取页面");
@@ -292,10 +323,23 @@ final class UiSessionController {
     void completeSystemConsent(boolean granted){
         try{if(service.interventions!=null)service.interventions.systemControlResult(taskId,granted);}catch(Exception e){android.util.Log.w("AIOSIntervention","System consent result retained",e);}
     }
+    boolean isSystemInstaller(String pkg){
+        if(pkg==null||pkg.isEmpty())return false;
+        Intent install=new Intent(Intent.ACTION_INSTALL_PACKAGE)
+                .setDataAndType(android.net.Uri.parse("content://os.aios.invalid/package.apk"),"application/vnd.android.package-archive");
+        for(android.content.pm.ResolveInfo item:service.getPackageManager().queryIntentActivities(install,android.content.pm.PackageManager.MATCH_SYSTEM_ONLY)){
+            android.content.pm.ActivityInfo info=item.activityInfo;
+            if(info!=null&&pkg.equals(info.packageName)&&info.applicationInfo!=null
+                    &&(info.applicationInfo.flags&android.content.pm.ApplicationInfo.FLAG_SYSTEM)!=0)return true;
+        }
+        return false;
+    }
     void startPermissionHandoff(){
-        if(!permissionHandoff||session==null||!permissionPhase.equals("waiting_user"))return;
+        if(!permissionHandoff||session==null||!permissionPhase.equals("waiting_user"))throw new IllegalStateException(service.getString(R.string.system_handoff_unavailable));
+        if(service.getSystemService(android.app.KeyguardManager.class).isKeyguardLocked())throw new IllegalStateException(service.getString(R.string.system_handoff_locked));
         final ScreenBackend.Session value=session;final int lease=epoch;
         permissionPhase="opening";permissionSince=SystemClock.elapsedRealtime();
+        if(installHandoff)set("paused",service.getString(R.string.install_handoff_opening));
         try {
                                 value.notifyBlocked();
                                 anchorToken=UUID.randomUUID().toString();anchorReady=false;
@@ -308,7 +352,7 @@ final class UiSessionController {
                                 ResultReceiver remoteReady=ResultReceiver.CREATOR.createFromParcel(readyParcel);readyParcel.recycle();
                                 deviceTasks.launch(new Intent().setComponent(new ComponentName("os.aios.permissionanchor","os.aios.permissionanchor.MainActivity"))
                                     .putExtra("token",anchorToken).putExtra("ready",remoteReady).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_MULTIPLE_TASK),displayId);
-        } catch(Exception e){fail(e);}
+        } catch(Exception e){systemHandoffFailed(e);throw new IllegalStateException(service.getString(R.string.system_handoff_unavailable),e);}
     }
     void movePermissionTaskToMain(ScreenBackend.Session value) throws Exception {
         // This image queues handOverApplications' transition before immediately closing its
@@ -317,11 +361,13 @@ final class UiSessionController {
         manager.reserveMain(target);
         boolean moved=false;
         for(os.aios.device.DeviceTasks.Task task:deviceTasks.tasks()) {
-            if(task.displayId==displayId && target.equals(task.basePackage)) {
-                deviceTasks.move(task.id,0);moved=true;
+            if(SystemPageHandoff.canMove(displayId,task.displayId,target,task.basePackage,
+                    task.topPackage,installHandoff,permissionPagePackage)) {
+                // Record only tasks from this owned display, before moving them.
+                permissionTaskIds.add(task.id);deviceTasks.move(task.id,0);moved=true;
             }
         }
-        if(!moved)throw new IllegalStateException("Target task unavailable for permission handoff");
+        if(!moved)throw new IllegalStateException(service.getString(R.string.system_handoff_unavailable));
         permissionTaskMoved=true;permissionSince=SystemClock.elapsedRealtime();
         // Do not close: the permission intent refers to this device ID, and grants belong to it.
         refreshPermissionState();
@@ -345,18 +391,23 @@ final class UiSessionController {
             .setPackage("os.aios.permissionanchor").putExtra("token",anchorToken),"os.aios.permission.CONTROL_SESSION");
         anchorToken="";anchorReady=false;
     }
+    void systemHandoffFailed(Exception e){
+        android.util.Log.w("AIOS_UI_SESSION","System-page handoff failed",e);
+        invalidate();nativeActive=false;permissionPhase="dialog_unavailable";
+        set("paused",service.getString(installHandoff?R.string.install_handoff_unavailable:R.string.system_handoff_unavailable));
+    }
     void permissionAnchorReady(int actualDisplay) {
         if(!permissionHandoff || session==null || actualDisplay!=displayId)return;
         anchorReady=true;
-        if(!permissionTaskMoved)try{movePermissionTaskToMain(session);}catch(Exception e){fail(e);}
+        if(!permissionTaskMoved)try{movePermissionTaskToMain(session);}catch(Exception e){systemHandoffFailed(e);}
     }
     void refreshPermissionState() {
-        if(!permissionHandoff||permissionPhase.equals("waiting_user"))return;
+        if(!permissionHandoff||permissionPhase.equals("waiting_user")||permissionPhase.equals("dialog_unavailable"))return;
         try {
             boolean present=false,visible=false;
-            String controller=deviceTasks.permissionControllerPackage();
+            String controller=permissionPagePackage.isEmpty()?deviceTasks.permissionControllerPackage():permissionPagePackage;
             for(os.aios.device.DeviceTasks.Task task:deviceTasks.tasks()) {
-                if(task.displayId==0 && target.equals(task.basePackage) && controller.equals(task.topPackage)) {
+                if(task.displayId==0 && permissionTaskIds.contains(task.id) && controller.equals(task.topPackage)) {
                     present=true;visible|=task.visible;
                 }
             }
@@ -366,7 +417,10 @@ final class UiSessionController {
             if(present)permissionSeen=true;
             if(!phase.equals(permissionPhase)){
                 permissionPhase=phase;
-                if(state.equals("paused"))set("paused",present?"请在手机主屏处理权限；AI 已暂停":
+                if(installHandoff){
+                    if(state.equals("paused"))set("paused",service.getString(present?R.string.install_handoff_pending:
+                            permissionSeen?R.string.install_handoff_returned:R.string.install_handoff_unavailable));
+                }else if(state.equals("paused"))set("paused",present?"请在手机主屏处理权限；AI 已暂停":
                     permissionSeen?"权限页面已关闭；未推断允许或拒绝，返回 AIOS Control 后可继续任务":
                     "未检测到可处理的权限弹窗；AI 已暂停，请打开应用检查");
             }
@@ -377,7 +431,8 @@ final class UiSessionController {
     }
     void resumePermissionSession() throws Exception {
         refreshPermissionState();
-        if(permissionPresent){set("paused","权限页面尚未关闭，请先处理权限");return;}
+        if(permissionPresent)throw new IllegalStateException(service.getString(installHandoff?R.string.install_handoff_pending:R.string.system_handoff_reason));
+        if(!SystemPageHandoff.canReturn(installHandoff,permissionSeen,permissionPresent))throw new IllegalStateException(service.getString(R.string.install_handoff_unavailable));
         if(session==null || !anchorReady || displayId<=0)throw new IllegalStateException("Permission context lost");
         // Wake the retained display with its holder first. Moving a task onto a sleeping
         // display can cache a missing top task and permanently block native screenshots.
@@ -389,12 +444,12 @@ final class UiSessionController {
         if(session==null || !anchorReady || displayId<=0)throw new IllegalStateException("Permission context lost");
         boolean moved=false;
         for(os.aios.device.DeviceTasks.Task task:deviceTasks.tasks()) {
-            if(task.displayId==0 && target.equals(task.basePackage)) {
+            if(task.displayId==0 && permissionTaskIds.contains(task.id) && target.equals(task.basePackage)) {
                 deviceTasks.move(task.id,displayId);moved=true;
             }
         }
         if(!moved){set("paused","应用任务已结束；请结束当前任务后重新开始");return false;}
-        permissionHandoff=false;permissionTaskMoved=false;permissionPresent=false;permissionVisible=false;permissionPhase="none";
+        permissionHandoff=false;permissionTaskMoved=false;permissionPresent=false;permissionVisible=false;permissionPhase="none";permissionPagePackage="";installHandoff=false;permissionTaskIds.clear();
         invalidate();set("resuming","恢复原会话，下一步操作前重新读取页面");
         finishPermissionAnchor();return true;
     }
@@ -418,7 +473,7 @@ final class UiSessionController {
         String action=intent.getStringExtra("command"),pkg=intent.getStringExtra("package"),id=intent.getStringExtra("prompt_id");
         try {
             boolean permissionPage=permissionHandoff && pkg!=null
-                    && (pkg.equals(deviceTasks.permissionControllerPackage())||pkg.equals(service.getPackageName()));
+                    && (pkg.equals(permissionPagePackage)||pkg.equals(deviceTasks.permissionControllerPackage())||pkg.equals(service.getPackageName()));
             if((!target.equals(pkg)&&!permissionPage)||id==null){reply(reply,false);return;}
             if("prompt".equals(action)){
                 if(permissionHandoff && permissionTaskMoved){promptId=id;reply(reply,true);return;}
@@ -450,18 +505,35 @@ final class UiSessionController {
     void restoreProxy(ScreenBackend.Session value)throws Exception {
         displayId=value.refreshObservationChannel();if(displayId<=0)throw new IllegalStateException("Refusing physical display");
     }
+    void refreshLifecycle(){
+        try{
+            ownerStopped=AssistantConversation.stoppedUiOwner(service,taskId);
+            scheduledLifecycle=service.scheduledAssistants==null?new JSONObject():service.scheduledAssistants.internal("screen.lifecycle",new JSONObject().put("session_id",taskId));
+        }catch(Exception unavailable){
+            ownerStopped=false;
+            try{scheduledLifecycle=new JSONObject().put("busy",true);}catch(JSONException ignored){}
+            android.util.Log.w("AIOSSchedule","Screen lifecycle unavailable; expiry deferred",unavailable);
+        }
+    }
     void tick(){
         if(destroyed)return;
         try{
             refreshPermissionState();
-            if(SystemClock.elapsedRealtime()-ownerCheckedAt>=3000){ownerCheckedAt=SystemClock.elapsedRealtime();ownerStopped=AssistantConversation.stoppedUiOwner(service,taskId);}
-            boolean stoppedNow=state.equals("active")&&!mirrorUserControl&&ownerStopped;
-            if(stoppedNow){if(ownerStoppedSince==0)ownerStoppedSince=SystemClock.elapsedRealtime();}else ownerStoppedSince=0;
-            if(BackgroundExpiry.due(SystemClock.elapsedRealtime(),ownerStoppedSince)&&AssistantConversation.stoppedUiOwner(service,taskId)){release("closed",service.getString(R.string.background_idle_released));manager.removeClosed();manager.persist();return;}
-            if(state.equals("paused")&&BackgroundExpiry.due(SystemClock.elapsedRealtime(),pausedSince)){release("closed",service.getString(R.string.background_idle_released));manager.removeClosed();manager.persist();return;}
+            long now=SystemClock.elapsedRealtime();
+            if(now-ownerCheckedAt>=3000){refreshLifecycle();ownerCheckedAt=now;}
+            boolean protectedScreen=retention.equals("retain")||scheduledLifecycle.optBoolean("busy")||scheduledLifecycle.optBoolean("retain");
+            boolean stoppedNow=(state.equals("active")||state.equals("paused"))&&!mirrorUserControl&&!protectedScreen&&(scheduledLifecycle.optBoolean("idle")||ownerStopped);
+            if(stoppedNow){if(ownerStoppedSince==0)ownerStoppedSince=now;}else ownerStoppedSince=0;
+            if(BackgroundExpiry.due(now,ownerStoppedSince)){
+                // Recheck the durable lease at the actual boundary, not a cached owner status.
+                refreshLifecycle();
+                if(!retention.equals("retain")&&!scheduledLifecycle.optBoolean("busy")&&!scheduledLifecycle.optBoolean("retain")&&(scheduledLifecycle.optBoolean("idle")||ownerStopped)){
+                    release("closed",service.getString(R.string.background_idle_released));manager.removeClosed();manager.persist();return;
+                }
+                ownerStoppedSince=0;
+            }
             if(!Authorization.enabled(service)&&!state.equals("ready")&&!state.equals("closed")&&!state.equals("paused"))release("paused","AIOS 权限已关闭");
             else if(state.equals("waiting_for_app")){
-                long now=SystemClock.elapsedRealtime();
                 if(foreground() || !manager.canAcquire(this)){
                     backgroundSince=0;
                     detail=foreground()?"主屏正在使用此 APP，等待进入后台":!manager.blockingOwner(this).isEmpty()?"此 APP 正由其他虚拟屏使用，排队等待":"等待虚拟屏名额或前序任务";

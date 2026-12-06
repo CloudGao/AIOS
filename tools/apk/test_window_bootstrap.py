@@ -1,6 +1,7 @@
+import os
 """Exercise the shell bootstrap against old/new framework behavior, without a device."""
 from pathlib import Path
-import re, subprocess, tempfile, xml.etree.ElementTree as ET, sys
+import re, subprocess, tempfile, xml.etree.ElementTree as ET
 r=Path(__file__).resolve().parents[2]
 translations=[]
 for language in ['values','values-zh-rCN','values-zh-rTW']:
@@ -41,9 +42,7 @@ public class BootstrapTest {
  }
 }
 '''.replace('METHOD',method)
-sys.path.insert(0,str(r/'tools/lineage'))
-from paths import LINEAGE
-j=LINEAGE/'prebuilts/jdk/jdk21/linux-x86/bin'
+j=(Path(os.environ.get('AIOS_LINEAGE_ROOT', Path(__file__).resolve().parents[3] / 'lineage')) / 'prebuilts/jdk/jdk21/linux-x86/bin')
 with tempfile.TemporaryDirectory() as directory:
  p=Path(directory)/'BootstrapTest.java';p.write_text(body)
  subprocess.run([str(j/'javac'),str(p)],check=True)

@@ -1,0 +1,15 @@
+<resources>
+    <string name="invalid_screen_policy">未知畫面策略。</string>
+    <string name="screen_binding_capacity">要求的畫面數量超出此工作限制。</string>
+    <string name="screen_binding_not_available">請先啟用保留現場，再綁定目前畫面。</string>
+    <string name="screen_binding_owner_or_state_changed">只能綁定本對話擁有且使用中的畫面，請重新整理畫面清單。</string>
+    <string name="screen_context_lost">原畫面現場已遺失，請核對工作後明確重設現場。</string>
+    <string name="screen_execution_not_running">只有正在執行的工作可以變更本次畫面保留策略。</string>
+    <string name="screen_execution_not_stopped">執行尚未停止，或仍有未確認的動作結果。</string>
+    <string name="screen_retention_not_in_rule">此自動化未設定跨次保留畫面。</string>
+    <string name="screen_retention_requires_screen_mode">保留現場需要啟用工作的畫面能力。</string>
+    <string name="screen_retention_requires_ui_capability">保留現場需要介面操作授權。</string>
+    <string name="screen_rule_busy">自動化已有現場或待執行工作，請核對後再綁定畫面。</string>
+    <string name="screen_rule_revision_conflict">自動化已變更，請重新讀取後再修改現場。</string>
+    <string name="screen_stop_execution_first">請先暫停目前執行，等待停止後再變更畫面保留設定。</string>
+</resources>

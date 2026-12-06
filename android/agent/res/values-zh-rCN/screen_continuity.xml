@@ -1,0 +1,8 @@
+<resources>
+    <string name="screen_binding_persist_failed">无法保存屏幕绑定。</string>
+    <string name="screen_context_lost">原屏幕现场已丢失，请核对任务后明确重置现场。</string>
+    <string name="screen_context_unavailable">此屏幕已为自动化保留或现场已丢失，请先检查对应任务。</string>
+    <string name="screen_retention_invalid">屏幕保留策略必须为 idle 或 retain。</string>
+    <string name="screen_retention_recovery">受保护页面需要用户接管。恢复时会重新检查系统策略；未保留的屏幕闲置十分钟后释放。</string>
+    <string name="scheduled_screen_context_instruction">屏幕策略：%1$s。界面操作前阅读定时任务的页面连续性指导。保留的屏幕必须重新观察后再操作，旧坐标无效。</string>
+</resources>

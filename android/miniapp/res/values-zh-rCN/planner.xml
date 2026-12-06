@@ -1,0 +1,4 @@
+<resources>
+    <string name="planner_open">打开今天与系统日历安排</string>
+    <string name="planner_unavailable">事项管理入口暂不可用。</string>
+</resources>

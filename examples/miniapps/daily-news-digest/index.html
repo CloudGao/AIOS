@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101723">
+  <title>新闻日报</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">AIOS</span><div><h1>新闻日报</h1><p>每日要闻 · 本机归档</p></div></div>
+    <button id="addBtn" class="primary">＋ 添加日报</button>
+  </header>
+  <main>
+    <section class="notice" role="note"><span class="pulse"></span><p>日报保存在这台手机。自动同步尚未接通；可粘贴或导入定时任务的运行结果。</p></section>
+    <section class="toolbar">
+      <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索标题或正文" autocomplete="off"></label>
+      <span id="count" class="count">0 期</span>
+    </section>
+    <section id="reportList" class="report-list" aria-live="polite"></section>
+    <section id="empty" class="empty">
+      <div class="empty-icon">🗞️</div>
+      <h2>这里还没有日报</h2>
+      <p>点“添加日报”，粘贴内容或导入文本文件。保存后会留在本机，重新打开也能查看。</p>
+      <button id="emptyAdd" class="secondary">添加第一期</button>
+    </section>
+  </main>
+
+  <dialog id="editor" class="dialog">
+    <form method="dialog" id="editorForm">
+      <div class="dialog-head"><div><span class="eyebrow">本机保存</span><h2>添加日报</h2></div><button class="icon-btn" value="cancel" aria-label="关闭">×</button></div>
+      <label class="field">日期<input id="reportDate" type="date" required></label>
+      <label class="field">标题<input id="reportTitle" type="text" maxlength="100" placeholder="例如：新闻日报 · 11月30日" required></label>
+      <label class="field">正文<textarea id="reportBody" rows="11" maxlength="64000" placeholder="粘贴定时任务的日报内容……" required></textarea></label>
+      <div class="editor-actions"><button type="button" id="fileBtn" class="secondary">从文本文件导入</button><button id="saveBtn" class="primary" value="save">保存日报</button></div>
+      <p id="saveError" class="error" role="alert"></p>
+    </form>
+  </dialog>
+
+  <dialog id="viewer" class="dialog viewer">
+    <div class="dialog-head"><div><span id="viewDate" class="eyebrow"></span><h2 id="viewTitle"></h2></div><button id="closeViewer" class="icon-btn" aria-label="关闭">×</button></div>
+    <article id="viewBody" class="article"></article>
+    <div class="viewer-actions"><button id="deleteBtn" class="danger">删除这期</button></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/_ling/ling.js"></script>
+  <script src="data-access.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

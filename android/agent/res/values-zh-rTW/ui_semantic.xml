@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_semantic_invalid_request">介面觀察參數或元素參照無效。請重新讀取目前介面樹，使用傳回的參照與對應觀察憑證，或檢查查詢參數。</string>
+</resources>

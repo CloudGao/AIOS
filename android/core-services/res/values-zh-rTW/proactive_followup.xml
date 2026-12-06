@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="followup_invalid">跟進請求缺少必要資訊或參數無效，請讀取排程介面後重試。</string>
+    <string name="followup_conflict">跟進狀態已變化、已停止或需要處理，請重新整理狀態後繼續。</string>
+</resources>

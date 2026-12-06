@@ -51,7 +51,7 @@ final class InterventionCoordinator implements AutoCloseable {
   JSONArray options=args.optJSONArray("options");if(options!=null)for(int i=0;i<options.length();i++)valid|=choice.equals(options.getJSONObject(i).getString("id"));
   if(args.getString("kind").equals("handoff"))valid=choice.equals("returned")||choice.equals("cancel");
   if(!valid)throw new IllegalArgumentException("Unknown choice");
-  if(args.optString("handoff_reason").equals("third_party_permission")&&choice.equals("returned")){UiSessionController ui=service.ui.find(args.getString("ui_session_id"));if(ui==null||ui.session==null)throw new IllegalStateException("Original permission screen lost");ui.refreshPermissionState();if(ui.permissionPresent)throw new IllegalStateException("请先完成原生权限选择");ui.resumePermissionSession();}
+  if(args.optString("handoff_reason").equals("third_party_permission")&&choice.equals("returned")){UiSessionController ui=service.ui.find(args.getString("ui_session_id"));if(ui==null||ui.session==null)throw new IllegalStateException(service.getString(R.string.system_handoff_unavailable));ui.refreshPermissionState();ui.resumePermissionSession();}
   JSONObject result=new JSONObject().put("state","succeeded").put("intervention_id",id).put("selected_option",choice).put("executed",false).put("requires_observation",true).put("resolved_at",System.currentTimeMillis());
   if(row.has("host_screen_package"))result.put("next_step","Screen choice recorded. Retry the original open/create operation; the host will apply this request-scoped choice.");
   row=store.transition(id,revision,"resolved",result);

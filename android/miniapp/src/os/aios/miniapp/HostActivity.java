@@ -19,7 +19,10 @@ public final class HostActivity extends Activity {
  WebView web;Store store;JSONObject app;String appId,generation,origin;boolean resumed;
  SharedPreferences ledger;JSONObject pendingFile;JavaScriptReplyProxy pendingReply;
  final Set<String> pending=new HashSet<>();
- static void closeApp(String id){for(HostActivity a:new ArrayList<>(active))if(id.equals(a.appId)){a.destroyWeb();a.finish();}}
+ String dataOwner=UUID.randomUUID().toString();
+ void abandonData(){if(store!=null)try{store.data().requests.abandon(dataOwner);}catch(Exception e){android.util.Log.w("MiniAppData","Receipt persistence unavailable",e);}dataOwner=UUID.randomUUID().toString();}
+ static void closeApp(String id){if(Store.instance!=null)try{Store.instance.data().close(id);}catch(Exception e){android.util.Log.w("MiniAppData","Cannot close data entry",e);}for(HostActivity a:new ArrayList<>(active))if(id.equals(a.appId)){a.destroyWeb();a.finish();}}
+ static void dataChanged(String id){for(HostActivity a:new ArrayList<>(active))if(id.equals(a.appId)&&a.web!=null)a.web.evaluateJavascript("window.dispatchEvent(new Event('lingdatachange'))",null);}
  protected void onCreate(Bundle b){super.onCreate(b);active.add(this);
   try{
    store=Store.get(this);String[] identity=launchIdentity(getIntent());appId=identity[0];app=store.app(appId);
@@ -35,6 +38,7 @@ public final class HostActivity extends Activity {
    try(InputStream in=getAssets().open("aios-presentation.js")){presentation=new String(in.readAllBytes(),StandardCharsets.UTF_8);}
    if(WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT))WebViewCompat.addDocumentStartJavaScript(web,presentation,Set.of(origin));
    web.setWebViewClient(new WebViewClient(){
+    public void onPageStarted(WebView w,String url,android.graphics.Bitmap icon){abandonData();}
     public void onPageFinished(WebView w,String url){if(url.startsWith(origin+"/app/"))w.evaluateJavascript(presentation,null);}
 
     public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest request){
@@ -92,7 +96,7 @@ public final class HostActivity extends Activity {
  protected void onResume(){super.onResume();resumed=true;}
  protected void onPause(){resumed=false;super.onPause();}
  protected void onDestroy(){active.remove(this);destroyWeb();super.onDestroy();}
- void destroyWeb(){if(web!=null){if(web.getParent()!=null)((android.view.ViewGroup)web.getParent()).removeView(web);web.stopLoading();web.destroy();web=null;}}
+ void destroyWeb(){if(web!=null){abandonData();if(web.getParent()!=null)((android.view.ViewGroup)web.getParent()).removeView(web);web.stopLoading();web.destroy();web=null;}}
  void showError(String text){new AlertDialog.Builder(this).setMessage(os.aios.core.DisplayText.clean(text)).setPositiveButton(os.aios.core.DisplayText.clean("返回"),(d,n)->finish()).show();}
  void reply(JavaScriptReplyProxy proxy,String id,JSONObject result){try{proxy.postMessage(new JSONObject().put("id",id).put("result",result).toString());}catch(Exception ignored){/* Receipt remains queryable after navigation or process death. */}}
  JSONObject receipt(String id)throws Exception {String value=ledger.getString(Store.key(id),null);return value==null?Capabilities.error("not_found","No saved request"):new JSONObject(value).getJSONObject("result");}
@@ -101,6 +105,7 @@ public final class HostActivity extends Activity {
   String id=Store.key(q.getString("id")),cap=q.getString("capability");JSONObject p=q.getJSONObject("arguments");
   boolean started=false;
   try{
+   if(cap.equals("data.claim")||cap.equals("data.complete")){try{reply(proxy,id,store.data().bridge(app,dataOwner,cap,p));}catch(Exception e){reply(proxy,id,DataAccess.error(this,e));}return;}
    JSONObject now=store.app(appId);if(!now.getString("generation").equals(generation)||!now.getString("state").equals("installed")||now.getJSONObject("manifest").getInt("version")!=app.getJSONObject("manifest").getInt("version"))throw new SecurityException("Application changed; reopen");
    if(cap.equals("capabilities")){JSONObject cat=Capabilities.catalog(this);cat.put("declared",app.getJSONObject("manifest").getJSONArray("capabilities")).put("grants",now.getJSONObject("grants"));reply(proxy,id,Capabilities.result("succeeded",cat));return;}
    if(cap.equals("requests.get")){reply(proxy,id,receipt(p.getString("request_id")));return;}
@@ -121,10 +126,15 @@ public final class HostActivity extends Activity {
   catch(IllegalArgumentException|JSONException e){JSONObject r=Capabilities.error("failed",e.getMessage());if(started)save(id,cap+":"+p.toString(),r);reply(proxy,id,r);}
   catch(Exception e){reply(proxy,id,Capabilities.error(ledger.contains(id)?"outcome_unknown":"failed",e.getMessage()));}
  }
- String label(String cap){switch(cap){case "notifications.post":return "发送通知";case "notifications.cancel":return "移除本小程序的通知";case "calendar.compose":return "打开系统日历编辑器";case "sms.compose":return "打开短信编辑器";case "files.pickText":return "读取你选择的文本文件";default:return "将文本导出到你选择的位置";}}
+ String label(String cap){switch(cap){case "planner.open":return getString(R.string.planner_open);case "notifications.post":return "发送通知";case "notifications.cancel":return "移除本小程序的通知";case "calendar.compose":return "打开系统日历编辑器";case "sms.compose":return "打开短信编辑器";case "files.pickText":return "读取你选择的文本文件";default:return "将文本导出到你选择的位置";}}
  JSONObject execute(String cap,JSONObject p,JSONObject q,JavaScriptReplyProxy proxy)throws Exception {
   if(!resumed||!store.permitted(appId,generation,cap))throw new SecurityException("App not active or authorization revoked");
   switch(cap){
+   case "planner.open":{
+    String view=p.optString("view","calendar");if(!java.util.Set.of("today","calendar","projects").contains(view))throw new IllegalArgumentException("planner_view");
+    Intent open=getPackageManager().getLaunchIntentForPackage(os.aios.host.HostBindings.deviceSearchService().getPackageName());if(open==null)return Capabilities.error("not_supported",getString(R.string.planner_unavailable));
+    return launch(open.putExtra("workspace_tab","tasks").putExtra("workspace_planner_view",view));
+   }
    case "notifications.post":case "notifications.cancel":{
     String tag=generation+":"+Capabilities.str(p,"id",80,false);NotificationManager nm=getSystemService(NotificationManager.class);
     if(cap.endsWith("cancel")){nm.cancel(tag,1);return Capabilities.result("succeeded",true);}

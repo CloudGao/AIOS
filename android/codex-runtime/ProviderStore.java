@@ -20,6 +20,11 @@ final class ProviderStore {
     String model()throws Exception{return active().equals("chatgpt")?prefs.getString("chatgpt_model",""):config(active()).optString("model");}
     String effort()throws Exception{return prefs.getString("effort:"+active()+":"+model(),"");}
     void effort(String value)throws Exception{if(!prefs.edit().putString("effort:"+active()+":"+model(),value).commit())throw new IllegalStateException(context.getString(R.string.provider_save));}
+    boolean fastMode()throws Exception{return officialOpenAI()&&prefs.getBoolean("fast:"+active(),true);}
+    void fastMode(boolean enabled)throws Exception{
+        if(!officialOpenAI())throw new IllegalArgumentException(context.getString(R.string.provider_fast_unavailable));
+        if(!prefs.edit().putBoolean("fast:"+active(),enabled).commit())throw new IllegalStateException(context.getString(R.string.provider_save));
+    }
     void select(String id){check(id);if(!prefs.edit().putString("active",id).commit())throw new IllegalStateException(context.getString(R.string.provider_save));}
     void check(String id){if(!IDS.contains(id))throw new IllegalArgumentException(context.getString(R.string.provider_unknown));}
     JSONObject config(String id)throws Exception{check(id);JSONObject cfg=new JSONObject(prefs.getString(id,"{}"));
@@ -86,6 +91,8 @@ final class ProviderStore {
             .put("supported_reasoning_levels",reasoningLevels(model)).put("shell_type","shell_command").put("visibility","list").put("supported_in_api",true).put("priority",0)
             .put("supports_search_tool",false).put("supports_experimental_context",false).put("support_verbosity",false).put("supports_reasoning_summary_parameter",false).put("tool_mode","direct")
             .put("truncation_policy",new JSONObject().put("mode","bytes").put("limit",10000)).put("experimental_supported_tools",new JSONArray()).put("input_modalities",modalities());
+        if(officialOpenAI())m.put("service_tiers",new JSONArray().put(new JSONObject().put("id","priority")
+            .put("name",context.getString(R.string.provider_fast_name)).put("description",context.getString(R.string.provider_fast_description))));
         if(!defaultEffort(model).isEmpty())m.put("default_reasoning_level",defaultEffort(model));
         if(officialOpenAI()&&model.equals("gpt-6-luna"))m.put("context_window",1050000);
         return new JSONObject().put("models",new JSONArray().put(m));

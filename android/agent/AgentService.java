@@ -128,7 +128,7 @@ public class AgentService extends android.app.Service {
      for(android.view.accessibility.AccessibilityWindowInfo win:session.getAccessibilityWindows()){
       if(win.getDisplayId()!=ui.displayId||ui.displayId<=0)throw new SecurityException("Wrong display observation");
       android.view.accessibility.AccessibilityNodeInfo root=win.getRoot();
-      if(root!=null)windows.put(node(root,0,budget));
+      if(root!=null)windows.put(node(root,0,budget).put("window_id",win.getId()));
      }
     }
     UiObservationFrame.sanitize(windows,session.getDisplaySize().getWidth(),session.getDisplaySize().getHeight());
@@ -164,8 +164,11 @@ public class AgentService extends android.app.Service {
  }
  JSONObject node(android.view.accessibility.AccessibilityNodeInfo n,int depth,int[] budget)throws Exception{
   budget[0]--;Rect bounds=new Rect();n.getBoundsInScreen(bounds);
-  JSONObject r=new JSONObject().put("class",String.valueOf(n.getClassName())).put("id",n.getViewIdResourceName()).put("text",n.isPassword()?"[redacted]":String.valueOf(n.getText())).put("description",String.valueOf(n.getContentDescription())).put("clickable",n.isClickable()).put("enabled",n.isEnabled()).put("focused",n.isFocused()).put("visible_to_user",n.isVisibleToUser()).put("selected",n.isSelected()).put("checked",n.isChecked()).put("editable",n.isEditable()).put("scrollable",n.isScrollable()).put("bounds",new JSONArray(new int[]{bounds.left,bounds.top,bounds.right,bounds.bottom}));
+  JSONObject r=new JSONObject().put("class",String.valueOf(n.getClassName())).put("id",n.getViewIdResourceName()).put("text",n.isPassword()?"[redacted]":n.getText()==null?"":n.getText().toString()).put("description",n.isPassword()?"":n.getContentDescription()==null?"":n.getContentDescription().toString()).put("clickable",n.isClickable()).put("enabled",n.isEnabled()).put("focused",n.isFocused()).put("visible_to_user",n.isVisibleToUser()).put("selected",n.isSelected()).put("checked",n.isChecked()).put("editable",n.isEditable()).put("scrollable",n.isScrollable()).put("bounds",new JSONArray(new int[]{bounds.left,bounds.top,bounds.right,bounds.bottom}));
+  r.put("password",n.isPassword()).put("checkable",n.isCheckable()).put("long_clickable",n.isLongClickable()).put("heading",n.isHeading());
+  if(!n.isPassword()){if(n.getHintText()!=null)r.put("hint",n.getHintText().toString());if(n.getStateDescription()!=null)r.put("state_description",n.getStateDescription().toString());}
   JSONArray children=new JSONArray();if(depth<20)for(int j=0;j<n.getChildCount()&&budget[0]>0;j++){android.view.accessibility.AccessibilityNodeInfo child=n.getChild(j);if(child!=null)children.put(node(child,depth+1,budget));}
+  if(children.length()<n.getChildCount())r.put("children_truncated",true);
   return r.put("children",children);
  }
 }

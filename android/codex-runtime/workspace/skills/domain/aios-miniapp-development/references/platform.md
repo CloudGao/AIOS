@@ -1,5 +1,7 @@
 # MiniApp API v1
 
+助手读写小程序业务内容使用 [数据访问模块](data-access.md)，区别于下述源码 write/install。能力目录返回 data_access.api_version 后才可使用；声明和 SDK 随共享宿主发布，业务数据仍由应用自身存储。
+
 ## 发布与管理
 
 `aios_phone_action(capability="miniapp.catalog", arguments={})` 返回宿主特性、能力支持状态和上传限额。普通管理成功为 `{state:"succeeded",data:...}`，打开为 `handed_to_system`，失败读 error。

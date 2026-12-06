@@ -31,14 +31,17 @@ final class UiActionReadback {
     /** Keep action deduplication durable without persisting large ephemeral screenshots. */
     static JSONObject durable(JSONObject receipt)throws Exception{
         JSONObject copy=new JSONObject(receipt.toString());
-        if(copy.has("png_base64")){
-            copy.remove("png_base64");copy.remove("observation_id");copy.remove("observation_token");
-            copy.put("requires_observation",true).put("image_omitted_from_journal",true);
+        if(copy.has("png_base64")||hasTree(copy)){
+            boolean image=copy.has("png_base64");copy.remove("png_base64");copy.remove("observation_id");copy.remove("observation_token");
+            if(copy.opt("observation") instanceof String)copy.remove("observation");
+            copy.put("requires_observation",true).put("image_omitted_from_journal",image);
             copy.put("next_step","This is a saved action receipt, not a current image. Read current tree/screenshot; do not replay the action.");
         }
         JSONObject observation=copy.optJSONObject("observation");if(observation!=null)copy.put("observation",durable(observation));
         return copy;
     }
+    static boolean hasTree(JSONObject value){return value.has("windows")||value.has("elements");}
+    static String structure(JSONObject value)throws Exception{return value.has("structure_digest")?value.getString("structure_digest"):value.getJSONArray("windows").toString();}
     interface Reader { JSONObject read(JSONObject request) throws Exception; }
     static JSONObject complete(JSONObject request, JSONObject receipt, Reader reader) throws Exception {
         String operation=request.optString("op"),state=receipt.optString("state");
@@ -61,19 +64,19 @@ final class UiActionReadback {
         catch(Exception e){return receipt.put("observation_read_failed",true).put("observation_error",e.getClass().getSimpleName()).put("next_step","Input outcome is unchanged. Retry only tree/screenshot; never replay this input.");}
         // Two successive post-input tree samples reduce transition races. Equality is only
         // structural stability, never proof that a semantic task has completed.
-        if(accepted&&observed.has("windows")&&"active".equals(observed.optString("state"))){
+        if(accepted&&hasTree(observed)&&"active".equals(observed.optString("state"))){
             boolean stable=false;int samples=1;
             try{for(int i=0;i<2;i++){
                 Thread.sleep(500);JSONObject next=reader.read(new JSONObject().put("op","tree").put("session_id",session));samples++;
-                stable=next.has("windows")&&observed.getJSONArray("windows").toString().equals(next.getJSONArray("windows").toString());
-                observed=next;if(stable||!observed.has("windows"))break;
+                stable=hasTree(next)&&structure(observed).equals(structure(next));
+                observed=next;if(stable||!hasTree(observed))break;
             }}catch(InterruptedException e){Thread.currentThread().interrupt();observed=new JSONObject().put("state","observation_unavailable").put("session_id",session);}
             catch(Exception e){observed=new JSONObject().put("state","observation_unavailable").put("session_id",session).put("reason",e.getClass().getSimpleName());}
             observed.put("structure_stable",stable).put("post_input_samples",samples);
         }
         receipt.put("observation",observed);
         boolean valid=session.equals(observed.optString("session_id"))&&"active".equals(observed.optString("state"))
-            &&!observed.optString("observation_id").isEmpty()&&(observed.has("windows")||observed.has("png_base64"));
+            &&!observed.optString("observation_id").isEmpty()&&(hasTree(observed)||observed.has("png_base64"));
         receipt.put("observation_read_unavailable",!valid).put("observation_outcome",valid?"available":"unavailable");
         if(valid)receipt.put("requires_observation",false).put("next_step",rejected?
             "Input was NOT executed. Inspect observation, choose the target again and use its observation_id; do not replay old coordinates or end the task just because observation expired.":

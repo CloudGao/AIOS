@@ -1,0 +1,21 @@
+<resources>
+    <string name="speech_settings_title">语音识别</string>
+    <string name="speech_settings_summary">选择识别方式与编辑常用词</string>
+    <string name="speech_original">原有识别服务（默认）</string>
+    <string name="speech_cloud">OpenAI 云端识别</string>
+    <string name="speech_cloud_info">云端识别会将录音和下方词汇发送给 OpenAI，并产生 API 费用。复用已保存的官方 OpenAI API 密钥，与聊天模型选择独立。每次录音最长 30 秒。失败不会自动切换服务，离开语音输入时取消。</string>
+    <string name="speech_words_title">常用词提示</string>
+    <string name="speech_words_hint">每行一个词，例如 AIOS、Codex</string>
+    <string name="speech_words_info">最多 64 个相关词，每词最多 64 字，总计最多 2048 字。这些是识别提示，不会强制替换原话。当前仅用于 OpenAI 识别；内置离线引擎不支持此词表。不会自动下载公共词库。</string>
+    <string name="speech_save">保存</string>
+    <string name="speech_saved">已保存，下次语音输入生效。</string>
+    <string name="speech_save_failed">语音设置保存失败，请重试。</string>
+    <string name="speech_words_invalid">请保持最多 64 个词、每词 64 字、总计 2048 字，且不含控制字符和尖括号。</string>
+    <string name="speech_key_missing">请在账号中配置官方 OpenAI API 密钥，或选择原有识别服务。</string>
+    <string name="speech_auth_failed">OpenAI 拒绝了转写请求，请检查 API 密钥及权限。</string>
+    <string name="speech_quota">OpenAI 额度不足或请求受限，请检查 API 账单或稍后重试。</string>
+    <string name="speech_model_unavailable">此 API 账号的转写模型不可用。</string>
+    <string name="speech_request_failed">云端转写失败或超时，未向会话发送内容。请重试或在设置中更换识别方式。</string>
+    <string name="speech_capture_failed">无法录音，请检查麦克风是否可用后重试。</string>
+    <string name="speech_too_long">录音已达 30 秒，请分成较短消息重试；未发送截断内容。</string>
+</resources>

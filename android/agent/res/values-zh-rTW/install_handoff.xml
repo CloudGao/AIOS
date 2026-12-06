@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="install_handoff_waiting">安裝需要你在手機上確認，助手已暫停。</string>
+    <string name="install_handoff_title">確認應用程式安裝</string>
+    <string name="install_handoff_reason">開啟主螢幕上的系統安裝程式，選擇安裝或取消。交回控制不代表安裝成功。</string>
+    <string name="install_handoff_opening">正在主螢幕開啟系統安裝確認頁…</string>
+    <string name="install_handoff_returned">安裝確認頁已關閉，交回助手後核實安裝結果。</string>
+    <string name="install_handoff_unavailable">安裝確認頁無法使用，請取消本次請求，再從應用程式商店重新開啟安裝。</string>
+    <string name="install_handoff_pending">請先在主螢幕完成或取消安裝，再交回助手。</string>
+    <string name="system_handoff_title">處理應用程式系統權限</string>
+    <string name="system_handoff_reason">此應用程式需要你在系統原生介面中授權。</string>
+    <string name="system_handoff_unavailable">原系統頁面無法使用，請從應用程式重新發起請求。</string>
+    <string name="system_handoff_locked">請先解鎖手機，再開啟系統確認頁。</string>
+</resources>

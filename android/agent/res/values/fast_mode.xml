@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_fast_title">Fast mode</string>
+    <string name="account_fast_on">On · higher API cost</string>
+    <string name="account_fast_off">Off · service default</string>
+    <string name="account_fast_unavailable">Available only for the official OpenAI API</string>
+    <string name="account_fast_hint">Fast requests use a higher-priced processing tier without changing reasoning effort. Applies to the next assistant turn, including existing conversations. Availability and actual speed depend on the model and account. Background summaries keep their existing policy.</string>
+    <string name="account_fast_enable">Enable Fast</string>
+    <string name="account_fast_disable">Disable Fast</string>
+    <string name="account_fast_saved">Saved. Applies to the next turn.</string>
+</resources>

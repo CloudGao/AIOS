@@ -894,7 +894,7 @@ index fbc0bf811..bd3c8220f 100644
          Trace.endSection();
      }
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/collection/coordinator/BundleCoordinator.kt b/packages/SystemUI/src/com/android/systemui/statusbar/notification/collection/coordinator/BundleCoordinator.kt
-index 6e3000e2e..8704f1e76 100644
+index 6e3000e2e..276f2efb2 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/collection/coordinator/BundleCoordinator.kt
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/collection/coordinator/BundleCoordinator.kt
 @@ -75,6 +75,7 @@ constructor(
@@ -942,7 +942,7 @@ index 6e3000e2e..8704f1e76 100644
                  if (isFromDebugApp(entry)) {
                      return BundleSpec.RECOMMENDED.key
                  }
-@@ -311,12 +342,33 @@ constructor(
+@@ -311,12 +342,64 @@ constructor(
      }
  
      override fun attach(pipeline: NotifPipeline) {
@@ -967,9 +967,40 @@ index 6e3000e2e..8704f1e76 100644
 +                        !com.android.systemui.statusbar.notification.collection.AiosNotificationState.hidden(sbn) &&
 +                        !it.isCanceled
 +                }
-+                val latest = notifications.maxWithOrNull(compareBy<NotificationEntry> { it.sbn.notification.extras.getInt("android.aios.importance", 1) }.thenBy { it.sbn.notification.extras.getLong("android.aios.received", it.sbn.postTime) })
++                // SensitiveContentCoordinator runs before us. Only rendered children have
++                // current redaction state; allNotifs also contains lockscreen-filtered entries.
++                val visible = mutableListOf<NotificationEntry>()
++                fun collectVisible(children: List<ListEntry>) {
++                    children.forEach { child ->
++                        when (child) {
++                            is NotificationEntry -> visible.add(child)
++                            is GroupEntry -> collectVisible(child.children)
++                            else -> Unit
++                        }
++                    }
++                }
++                collectVisible(bundle.children)
++                val latest = visible.filter {
++                    it.rowExists() && !it.isSensitive.value && !it.isCanceled &&
++                        !it.sbn.notification.isGroupSummary &&
++                        !com.android.systemui.statusbar.notification.collection.AiosNotificationState.hidden(it.sbn)
++                }.maxByOrNull {
++                    it.sbn.notification.extras.getLong("android.aios.received", it.sbn.postTime)
++                }
 +                val summary = com.android.systemui.statusbar.notification.collection.AiosNotificationState.summary(bundle.key, notifications)
-+                bundle.bundleRepository.aiosPreview = if (!com.android.systemui.statusbar.notification.collection.AiosNotificationState.canPreview() || notifications.any { it.isSensitive.value }) "" else summary.ifEmpty { latest?.sbn?.notification?.extras?.getCharSequence("android.text")?.toString().orEmpty() }
++                // Keep generated summaries off the lockscreen, but do not hide a permitted
++                // original message just because keyguard is showing.
++                bundle.bundleRepository.aiosPreview = summary.ifEmpty {
++                    latest?.let { entry ->
++                        val extras = entry.sbn.notification.extras
++                        val messages = android.app.Notification.MessagingStyle.Message
++                            .getMessagesFromBundleArray(extras.getParcelableArray(android.app.Notification.EXTRA_MESSAGES))
++                        messages.lastOrNull()?.text?.toString()?.takeIf { it.isNotBlank() }
++                            ?: extras.getCharSequence(android.app.Notification.EXTRA_TEXT)?.toString()
++                                ?.takeIf { it.isNotBlank() }
++                            ?: extras.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString().orEmpty()
++                    }.orEmpty()
++                }
 +            }
 +        }
 +
@@ -1720,3 +1751,132 @@ index 44300dd13..17f691d31 100644
      public void setSystemImportance(int importance) {
          mSystemImportance = importance;
          // System importance is only changed in enqueue, so it's ok for us to calculate the
+diff --git a/services/core/java/com/android/server/wm/ActivityStartInterceptor.java b/services/core/java/com/android/server/wm/ActivityStartInterceptor.java
+--- a/services/core/java/com/android/server/wm/ActivityStartInterceptor.java
++++ b/services/core/java/com/android/server/wm/ActivityStartInterceptor.java
+@@ -235,6 +235,7 @@
+             boolean componentSpecified) {
+         mUserManager = UserManager.get(mServiceContext);
+ 
++        mActivityOptionsOnly = false;
+         mIntent = intent;
+         mCallingPid = callingPid;
+         mCallingUid = callingUid;
+@@ -300,6 +301,17 @@
+                     interceptorInfo);
+             if (interceptResult == null) {
+                 continue;
++            }
++            // VDM returns the original Intent and only changes the destination display.
++            // This is not a redirect to another activity: retain the resolved recipient,
++            // original caller (including PendingIntent identity), and checked URI grants.
++            // Do not extend this exception to arbitrary interceptors or replacement Intents.
++            if (callbacks.keyAt(i)
++                    == ActivityInterceptorCallback.VIRTUAL_DEVICE_SERVICE_ORDERED_ID
++                    && mIntent != null && interceptResult.getIntent() == mIntent) {
++                mActivityOptions = interceptResult.getActivityOptions();
++                mActivityOptionsOnly = true;
++                return true;
+             }
+             mIntent = interceptResult.getIntent();
+             mActivityOptions = interceptResult.getActivityOptions();
+@@ -694,6 +706,9 @@
+         return intercepted;
+     }
+ 
++    // True only for the trusted VDM display-routing callback. Reset on every launch.
++    boolean mActivityOptionsOnly;
++
+     private boolean interceptAutomatedPackageIfNeeded() {
+         if (!android.companion.virtualdevice.flags.Flags.computerControlAccess()) {
+             return false;
+diff --git a/services/core/java/com/android/server/wm/ActivityStarter.java b/services/core/java/com/android/server/wm/ActivityStarter.java
+--- a/services/core/java/com/android/server/wm/ActivityStarter.java
++++ b/services/core/java/com/android/server/wm/ActivityStarter.java
+@@ -1433,9 +1433,11 @@
+             callingUid = mInterceptor.mCallingUid;
+             checkedOptions = mInterceptor.mActivityOptions;
+ 
+-            // The interception target shouldn't get any permission grants
+-            // intended for the original destination
+-            intentGrants = null;
++            // A replacement target must not receive the original destination's grants.
++            // Display-only VDM routing keeps the recipient and the already checked grants.
++            if (!mInterceptor.mActivityOptionsOnly) {
++                intentGrants = null;
++            }
+         }
+ 
+         if (abort) {
+diff --git a/services/tests/wmtests/src/com/android/server/wm/ActivityStartInterceptorTest.java b/services/tests/wmtests/src/com/android/server/wm/ActivityStartInterceptorTest.java
+--- a/services/tests/wmtests/src/com/android/server/wm/ActivityStartInterceptorTest.java
++++ b/services/tests/wmtests/src/com/android/server/wm/ActivityStartInterceptorTest.java
+@@ -788,6 +788,68 @@
+     }
+ 
+     @Test
++    public void testVirtualDisplayRoutingPreservesCallerAndRecipient() {
++        Intent original = new Intent(Intent.ACTION_VIEW,
++                android.net.Uri.parse("content://test.provider/apk/sample.apk"));
++        original.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
++        original.setClipData(android.content.ClipData.newRawUri("apk", original.getData()));
++        ResolveInfo resolved = new ResolveInfo();
++        ActivityOptions options = ActivityOptions.makeBasic().setLaunchDisplayId(7);
++        addDisplayCallback(original, options);
++        assertTrue(mInterceptor.intercept(original, resolved, mAInfo,
++                "application/vnd.android.package-archive", null, null, 101, 102,
++                null, null));
++        assertTrue(mInterceptor.mActivityOptionsOnly);
++        assertSame(original, mInterceptor.mIntent);
++        assertSame(resolved, mInterceptor.mRInfo);
++        assertSame(mAInfo, mInterceptor.mAInfo);
++        assertEquals(101, mInterceptor.mCallingPid);
++        assertEquals(102, mInterceptor.mCallingUid);
++        assertEquals("application/vnd.android.package-archive", mInterceptor.mResolvedType);
++        assertEquals(7, mInterceptor.mActivityOptions.getLaunchDisplayId());
++        assertEquals(Intent.FLAG_GRANT_READ_URI_PERMISSION, original.getFlags());
++        assertEquals(original.getData(), original.getClipData().getItemAt(0).getUri());
++
++        // Interceptor instances are reused. A later launch cannot inherit this exception.
++        mActivityInterceptorCallbacks.clear();
++        assertFalse(mInterceptor.intercept(original, resolved, mAInfo, null, null, null,
++                101, 102, null, null));
++        assertFalse(mInterceptor.mActivityOptionsOnly);
++    }
++
++    @Test
++    public void testVirtualDisplayReplacementIsStillRedirect() {
++        Intent original = new Intent("android.test.original");
++        addDisplayCallback(new Intent("android.test.replacement"), ActivityOptions.makeBasic());
++        assertTrue(mInterceptor.intercept(original, null, mAInfo, null, null, null,
++                101, 102, null, null));
++        assertFalse(mInterceptor.mActivityOptionsOnly);
++        assertEquals(TEST_REAL_CALLING_UID, mInterceptor.mCallingUid);
++    }
++
++    @Test
++    public void testOtherInterceptorCannotPreserveGrantsWithSameIntent() {
++        Intent original = new Intent("android.test.original");
++        addMockInterceptorCallback(original, ActivityOptions.makeBasic());
++        assertTrue(mInterceptor.intercept(original, null, mAInfo, null, null, null,
++                101, 102, null, null));
++        assertFalse(mInterceptor.mActivityOptionsOnly);
++        assertEquals(TEST_REAL_CALLING_UID, mInterceptor.mCallingUid);
++    }
++
++    private void addDisplayCallback(Intent intent, ActivityOptions options) {
++        mActivityInterceptorCallbacks.put(
++                ActivityInterceptorCallback.VIRTUAL_DEVICE_SERVICE_ORDERED_ID,
++                new ActivityInterceptorCallback() {
++                    @Override
++                    public ActivityInterceptResult onInterceptActivityLaunch(
++                            @NonNull ActivityInterceptorInfo info) {
++                        return new ActivityInterceptResult(intent, options);
++                    }
++                });
++    }
++
++    @Test
+     public void testInterceptionCallback_singleCallback() {
+         addMockInterceptorCallback(
+                 new Intent("android.test.foo"),

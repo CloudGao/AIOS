@@ -6,7 +6,7 @@ import android.os.*;
 import java.util.concurrent.*;
 import org.json.JSONObject;
 
-/** Core-only read service. Does not initialize Codex or call Core. */
+/** Core-only device service (search reads and explicitly scoped planner calendar operations). Does not initialize Codex or call Core. */
 public final class DeviceSearchService extends Service {
     private final ThreadPoolExecutor workers=new ThreadPoolExecutor(2,2,30,TimeUnit.SECONDS,new ArrayBlockingQueue<>(8));
     private final Handler handler=new Handler(Looper.getMainLooper());

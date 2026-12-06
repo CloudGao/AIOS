@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_fast_name">Fast mode</string>
+    <string name="provider_fast_description">Fast requests use a higher-priced processing tier without changing reasoning effort. Applies to the next assistant turn, including existing conversations. Availability and actual speed depend on the model and account. Background summaries keep their existing policy.</string>
+    <string name="provider_fast_unavailable">Available only for the official OpenAI API</string>
+    <string name="provider_fast_changed">Provider changed. Reopen this setting.</string>
+</resources>

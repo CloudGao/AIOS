@@ -1,1 +1,161 @@
-{"id":"ling-calendar","name":"日历","version":1,"entry":"index.html","capabilities":[]}
+{
+  "id": "ling-calendar",
+  "name": "日历",
+  "version": 4,
+  "entry": "index.html",
+  "capabilities": [
+    "planner.open"
+  ],
+  "data_access": [
+    {
+      "name": "events.list",
+      "mode": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "offset": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "date": {
+                  "type": "string",
+                  "maxLength": 10
+                },
+                "time": {
+                  "type": "string",
+                  "maxLength": 5
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "createdAt": {
+                  "type": "integer"
+                },
+                "updatedAt": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "date",
+                "time",
+                "note",
+                "createdAt",
+                "updatedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "next_offset": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "events",
+          "next_offset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "events.create",
+      "mode": "write",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "date": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "time": {
+            "type": "string",
+            "maxLength": 5
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "title",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "date": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "time": {
+            "type": "string",
+            "maxLength": 5
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "createdAt": {
+            "type": "integer"
+          },
+          "updatedAt": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "date",
+          "time",
+          "note",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "data_entry": "data-access.js"
+}

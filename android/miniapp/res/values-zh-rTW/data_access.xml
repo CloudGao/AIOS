@@ -1,0 +1,4 @@
+<resources>
+    <string name="mini_data_request_error">無法處理小程式資料請求，請檢查介面宣告和請求狀態。</string>
+    <string name="mini_data_storage_error">無法儲存小程式請求狀態，請先查詢原請求，再決定是否重試。</string>
+</resources>

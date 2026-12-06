@@ -25,6 +25,7 @@ public final class RuntimeService extends Service {
     RuntimeExtension.Mcp phoneMcp;
     RuntimeExtension cliPackages;
     AndroidNetwork network;
+    CliCredentialBridge credentials;
     AutoCloseable fixture;
     String fixtureUrl;
     volatile String mode="live",error="";
@@ -90,6 +91,7 @@ public final class RuntimeService extends Service {
         }
         stopChild();mode=requestedMode;error="";
         if(network==null)network=new AndroidNetwork(this);
+        if(credentials==null)credentials=new CliCredentialBridge(this);
         if(mode.equals("fixture")&&fixture==null){
             Class<?> type=Class.forName("os.aios.codex.ResponsesFixture");
             fixture=(AutoCloseable)type.getDeclaredConstructor().newInstance();fixtureUrl=(String)type.getDeclaredMethod("url").invoke(fixture);
@@ -130,6 +132,16 @@ public final class RuntimeService extends Service {
     }
     JSONObject command(JSONObject q)throws Exception {
         String op=q.getString("op");JSONObject params=q.optJSONObject("params");if(params==null)params=new JSONObject();
+        if(op.equals("speech/transcribe")){
+            String secret;
+            synchronized(accountLock){
+                String provider=accounts.config("openai").has("secret")?"openai":"custom";
+                if(!accounts.config(provider).optString("baseUrl").replaceAll("/+$","").equals("https://api.openai.com/v1")||!accounts.config(provider).has("secret"))return new JSONObject().put("error_code","key");
+                secret=accounts.secret(provider);
+            }
+            return CloudTranscription.transcribe(this,secret,params);
+        }
+        if(op.equals("speech/cancel")){CloudTranscription.cancel(params.getString("id"));return new JSONObject();}
         if(op.equals("start")){start(q.optString("mode","live"));return status();}
         if(op.equals("stop")){stopChild();return status();}
         if(op.equals("status"))return status();
@@ -204,7 +216,7 @@ public final class RuntimeService extends Service {
             return p.aios.call(params);
         }
         if(op.equals("rpc")){
-            String method=q.getString("method");
+            String method=q.getString("method");String wakeReason=params.optString("wakeReason","user");
             if(!Set.of("account/read","account/login/start","account/login/cancel","account/logout","account/rateLimits/read",
                 "model/list","thread/read","thread/list","thread/turns/list","thread/items/list","thread/resume","turn/start","turn/steer","turn/interrupt","thread/compact/start","thread/goal/get","thread/goal/set","thread/goal/clear").contains(method))
                 throw new SecurityException("RPC method not exposed by this Android host");
@@ -237,6 +249,10 @@ public final class RuntimeService extends Service {
                 if(getSharedPreferences("minutes_threads",0).getBoolean(params.getString("threadId"),false))
                     filtered.put("environments",new JSONArray());
                 params=filtered;
+                if(mode.equals("live")&&accounts.officialOpenAI()
+                        &&!getSharedPreferences("minutes_threads",0).contains(params.getString("threadId"))
+                        &&!getSharedPreferences("dream_threads",0).contains(params.getString("threadId")))
+                    params.put("serviceTier",accounts.fastMode()?"priority":JSONObject.NULL);
                 String dreamModel=getSharedPreferences("dream_threads",0).getString(params.getString("threadId"),"");
                 if(!dreamModel.isEmpty()){
                     params.put("model",dreamModel).put("effort","low").put("environments",new JSONArray());
@@ -254,12 +270,17 @@ public final class RuntimeService extends Service {
                 params.getJSONObject("additionalContext").put("aios-memory",TurnMemoryContext.load(
                     (action,args)->core.call("workspace",action,args),params.getString("threadId"),params.getJSONArray("input"),message->android.util.Log.i("AIOSMemory",message)));
             }
+            if((method.equals("turn/start")||method.equals("turn/steer"))&&!getSharedPreferences("minutes_threads",0).contains(params.optString("threadId"))&&!getSharedPreferences("dream_threads",0).contains(params.optString("threadId"))&&!wakeReason.equals("explicit_task"))AssistantAwareness.inject(this,params,wakeReason);
             return p.call(method,params,45);
         }
         throw new IllegalArgumentException("Unknown operation");
     }
     JSONObject accountCommand(JSONObject q)throws Exception {synchronized(accountLock){
         String op=q.getString("op");JSONObject p=q.optJSONObject("params");if(p==null)p=new JSONObject();
+        if(op.equals("accounts/fast/save")){
+            if(!accounts.active().equals(p.getString("provider")))throw new IllegalStateException(getString(R.string.provider_fast_changed));
+            accounts.fastMode(p.getBoolean("enabled"));return accountStatus();
+        }
         if(op.equals("accounts/reasoning")){start("live");return reasoningInfo();}
         if(op.equals("accounts/reasoning/save")){
             start("live");JSONObject info=reasoningInfo();if(!info.getString("provider").equals(p.getString("provider"))||!info.getString("model").equals(p.getString("model")))throw new IllegalStateException("模型已改变，请重新设置");
@@ -306,7 +327,7 @@ public final class RuntimeService extends Service {
         String old=accounts.active();if(!old.equals(id)){stopChild();accounts.select(id);try{start("live");}catch(Exception e){accounts.select(old);try{start("live");}catch(Exception ignored){}throw e;}}else start("live");
     }
     JSONObject accountStatus()throws Exception{
-        JSONObject result=new JSONObject().put("provider",accounts.active()).put("model",accounts.model()).put("effort",accounts.effort()).put("state","configured");JSONObject configs=new JSONObject();
+        JSONObject result=new JSONObject().put("provider",accounts.active()).put("model",accounts.model()).put("effort",accounts.effort()).put("fastAvailable",accounts.officialOpenAI()).put("fastEnabled",accounts.fastMode()).put("state","configured");JSONObject configs=new JSONObject();
         for(String id:ProviderStore.IDS)if(!id.equals("chatgpt"))configs.put(id,accounts.publicConfig(id));result.put("profiles",configs);
         if(accounts.active().equals("chatgpt")){
             JSONObject a=child.call("account/read",new JSONObject().put("refreshToken",false),15).optJSONObject("account");
@@ -327,7 +348,7 @@ public final class RuntimeService extends Service {
         do{JSONObject p=new JSONObject().put("limit",100);if(cursor!=null)p.put("cursor",cursor);JSONObject page=child.call("model/list",p,30);JSONArray data=page.getJSONArray("data");for(int i=0;i<data.length();i++)items.put(data.getJSONObject(i));cursor=page.isNull("nextCursor")?null:page.optString("nextCursor",null);if(cursor!=null&&!seen.add(cursor))throw new IllegalStateException("模型列表分页异常");}while(cursor!=null&&!cursor.isEmpty());return items;
     }
     String answer(String payload){return answer(payload,false);}
-    String answer(String payload,boolean trusted){try{JSONObject q=new JSONObject(payload);boolean account=q.optString("op").startsWith("accounts/");if(account&&!trusted)throw new SecurityException("Account settings require AIOS signed Binder");return new JSONObject().put("ok",true).put("result",account?accountCommand(q):command(q)).toString();}
+    String answer(String payload,boolean trusted){try{JSONObject q=new JSONObject(payload);boolean account=q.optString("op").startsWith("accounts/");if((account||q.optString("op").startsWith("speech/"))&&!trusted)throw new SecurityException("Account settings require AIOS signed Binder");return new JSONObject().put("ok",true).put("result",account?accountCommand(q):command(q)).toString();}
         catch(Exception e){return "{\"ok\":false,\"error\":"+JSONObject.quote(safeError(e))+"}";}}
     static String safeError(Throwable e){String text=e.getMessage();return text==null?e.getClass().getSimpleName():text.substring(0,Math.min(text.length(),1000));}
     void debugListen(){try(LocalServerSocket server=new LocalServerSocket("aios_codex_runtime_debug")){
@@ -339,6 +360,6 @@ public final class RuntimeService extends Service {
             }catch(IOException ignored){}});
         }
     }catch(IOException ignored){}}
-    public void onDestroy(){if(availability!=null)availability.close();instance=null;stopChild();if(network!=null)network.close();try{if(fixture!=null)fixture.close();}catch(Exception ignored){}
+    public void onDestroy(){if(availability!=null)availability.close();instance=null;stopChild();if(credentials!=null)credentials.close();if(network!=null)network.close();try{if(fixture!=null)fixture.close();}catch(Exception ignored){}
         try{if(debugSocket!=null)debugSocket.close();}catch(IOException ignored){}requests.shutdownNow();super.onDestroy();}
 }

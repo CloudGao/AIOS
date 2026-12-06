@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="install_handoff_waiting">安装需要你在手机上确认，助手已暂停。</string>
+    <string name="install_handoff_title">确认应用安装</string>
+    <string name="install_handoff_reason">打开主屏上的系统安装器，选择安装或取消。交回控制不代表安装成功。</string>
+    <string name="install_handoff_opening">正在主屏打开系统安装确认页…</string>
+    <string name="install_handoff_returned">安装确认页已关闭，交回助手后核实安装结果。</string>
+    <string name="install_handoff_unavailable">安装确认页不可用，请取消本次请求，再从应用商店重新打开安装。</string>
+    <string name="install_handoff_pending">请先在主屏完成或取消安装，再交回助手。</string>
+    <string name="system_handoff_title">处理应用系统权限</string>
+    <string name="system_handoff_reason">该应用需要你在系统原生界面中授权。</string>
+    <string name="system_handoff_unavailable">原系统页面不可用，请从应用重新发起请求。</string>
+    <string name="system_handoff_locked">请先解锁手机，再打开系统确认页。</string>
+</resources>

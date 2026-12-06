@@ -4,7 +4,7 @@ android_app {
     static_libs: ["AIOSHostBindings", "AIOSCapabilityContracts"],
     sdk_version: "current",
     min_sdk_version: "28",
-    jni_libs: ["libaios_node", "libaios_cli_launcher"],
+    jni_libs: ["libaios_node", "libaios_cli_launcher", "libaios_lark_cli"],
     use_embedded_native_libs: false,
     updatable: true, // Package compressed JNI payloads for PackageManager extraction on APK updates.
     compile_multilib: "64",
@@ -34,6 +34,14 @@ cc_prebuilt_library_shared {
 }
 cc_prebuilt_library_shared {
  name: "libaios_cli_launcher", srcs: ["native/libaios_cli_launcher.so"],
+ compile_multilib: "64", arch: { arm: { enabled: false }, x86: { enabled: false }, x86_64: { enabled: false } },
+ sdk_version: "current", min_sdk_version: "28", stl: "none",
+ check_elf_files: false, strip: { none: true }, system_ext_specific: true,
+}
+
+// Official lark-cli, Android ARM64 PIE with the AIOS Keystore backend.
+cc_prebuilt_library_shared {
+ name: "libaios_lark_cli", srcs: ["native/libaios_lark_cli.so"],
  compile_multilib: "64", arch: { arm: { enabled: false }, x86: { enabled: false }, x86_64: { enabled: false } },
  sdk_version: "current", min_sdk_version: "28", stl: "none",
  check_elf_files: false, strip: { none: true }, system_ext_specific: true,

@@ -26,6 +26,12 @@ final class DeviceSearchAdapter {
     }}
     private boolean allowed(Source s,String name){return context.checkSelfPermission(s.permission)==0 || name.equals("photos")&&context.checkSelfPermission("android.permission.READ_MEDIA_VISUAL_USER_SELECTED")==0;}
     JSONObject call(String op,JSONObject p,CancellationSignal cancel)throws Exception {
+        if(op.startsWith("planner.calendar.")){
+            if(!Authorization.enabled(context))throw new SecurityException("authorization_disabled");
+            String action=op.substring("planner.".length());
+            if(!Set.of("calendar.instances","calendar.get","calendar.calendars","calendar.insert","calendar.update","calendar.validate").contains(action))throw new IllegalArgumentException("calendar_operation");
+            try{return new CalendarServices(context).execute(action,p);}catch(IllegalArgumentException missing){if(action.equals("calendar.get")&&"Event not found".equals(missing.getMessage()))return new JSONObject().put("state","missing");throw missing;}
+        }
         if(p.optString("source").equals("email"))return mail(p);
         if(p.optString("source").equals("files"))return new FileSearchAdapter(context).call(op,p,cancel);
         if(op.equals("sources")){JSONArray list=new JSONArray();for(String name:List.of("photos","sms","calls","contacts","calendar")){

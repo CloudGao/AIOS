@@ -20,11 +20,11 @@
     <string name="dream_status_preparing">正在准备回顾来源和模型</string>
     <string name="dream_status_submitted">回顾已提交，等待模型结果</string>
     <string name="dream_status_complete_empty">回顾完成，没有提出新变更</string>
-    <string name="dream_status_complete_changes">回顾完成；技能发布情况及待确认建议请查看记录</string>
+    <string name="dream_status_complete_changes">回顾完成；请查看已保存记忆、技能发布情况及待确认事项。</string>
     <string name="dream_status_prepare_failed">回顾准备失败，将有限重试；来源保留</string>
     <string name="dream_status_result_failed">回顾失败或结果未通过校验；来源保留，不重复提交</string>
     <string name="dream_status_model_unavailable">请选择可用且支持低推理强度的回顾模型</string>
-    <string name="dream_policy_explanation">自动回顾等待充电、联网和熄屏。经验证的技能自动发布；记忆与事项仍需确认。</string>
+    <string name="dream_policy_explanation">自动回顾等待充电、联网和空闲。技能与记忆通过校验后自动保存；任务仍需确认。</string>
     <string name="dream_schedule_diagnostics">调度登记：%1$s\n最近派发：%2$s\n最近执行检查：%3$s</string>
     <string name="dream_diagnostics_unavailable">暂时无法读取调度诊断</string>
     <string name="dream_time_none">尚无记录</string>
@@ -32,4 +32,5 @@
     <string name="dream_state_publish_retry">技能发布待重试</string>
     <string name="dream_state_unverified">技能证据待验证</string>
     <string name="dream_status_validation_failed">模型已返回，但回顾结果未通过校验；来源保留</string>
+    <string name="dream_memory_manage">查看或修改记忆</string>
 </resources>

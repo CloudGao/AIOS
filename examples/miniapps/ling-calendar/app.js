@@ -25,5 +25,6 @@
  $('add').onclick=()=>edit();$('close').onclick=()=>!busy&&$('editor').close();$('editor').addEventListener('cancel',event=>{if(busy)event.preventDefault();});
  $('delete').onclick=()=>{if(editing&&!busy)$('deleteDialog').showModal();};$('cancelDelete').onclick=()=>$('deleteDialog').close();$('confirmDelete').onclick=async()=>{if(!editing||busy)return;setBusy(true);try{await mutate(store=>store.delete(editing.id));await refresh();$('deleteDialog').close();$('editor').close();status('日程已删除');}catch(error){$('formError').textContent='删除失败：'+error.message;$('deleteDialog').close();}finally{setBusy(false);}};
  $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1,12);render();};$('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1,12);render();};$('today').onclick=()=>{selected=today();view=parse(selected);render();};
- render();$('add').disabled=true;openDb().then(async result=>{db=result;await refresh();$('add').disabled=false;status('所有日程仅保存在此小程序');}).catch(error=>status('无法打开本地存储：'+error.message));
+ window.addEventListener('lingdatachange',()=>{if(db)refresh();});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db)refresh();});
+ render();$('add').disabled=true;openDb().then(async result=>{db=result;await refresh();registerCalendarData(db,refresh);$('add').disabled=false;status('所有日程仅保存在此小程序');}).catch(error=>status('无法打开本地存储：'+error.message));
 })();

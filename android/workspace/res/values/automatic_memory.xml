@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_automatic_title">Automatic memory</string>
+    <string name="memory_automatic_summary">AI saves and updates useful memories automatically. You can review, edit or delete them at any time.</string>
+    <string name="memory_saved_filter">Saved</string>
+    <string name="memory_history_filter">Conversation search</string>
+    <string name="memory_evidence_explicit">Explicit information</string>
+    <string name="memory_evidence_inferred">AI inference</string>
+    <string name="memory_confidence_high">High</string>
+    <string name="memory_confidence_medium">Medium</string>
+    <string name="memory_confidence_low">Low</string>
+    <string name="memory_evidence_summary">%1$s · Confidence: %2$s</string>
+    <string name="memory_empty_title">No matching memories</string>
+    <string name="memory_empty_summary">AI saves useful information automatically. You can also add a memory.</string>
+</resources>

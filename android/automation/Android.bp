@@ -4,6 +4,7 @@ android_library {
         "src/os/aios/automation/AutomationService.java",
         "src/os/aios/automation/AutomationPanel.java",
         "src/os/aios/automation/AssistantRulePanel.java",
+        "src/os/aios/automation/FollowupPanel.java",
         "src/os/aios/automation/AutomationReceiver.java",
     ],
     manifest: "AndroidManifest.xml",

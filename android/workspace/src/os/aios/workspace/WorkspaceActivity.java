@@ -35,6 +35,8 @@ public class WorkspaceActivity extends Activity {
     private String[] statusLabels(){return new String[]{getString(R.string.workspace_note),getString(R.string.workspace_todo),getString(R.string.workspace_doing),getString(R.string.workspace_done)};}
     private WorkspaceStore store;
     private SearchPanel searchPanel;
+    private PlannerPanel plannerPanel;
+    private Bundle plannerState;
     private final ExecutorService mediaWorker=Executors.newSingleThreadExecutor();
     private final Set<String> collapsed=new HashSet<>();
     private LinearLayout shell,content,navigation;
@@ -98,7 +100,7 @@ public class WorkspaceActivity extends Activity {
     private int taskColor(String status){return status.equals("doing")?BLUE:status.equals("done")?AiosTheme.outlineStrong(this):AiosTheme.warn(this);}
 
     @Override public void onCreate(Bundle state){
-        super.onCreate(state);store=new WorkspaceStore(this);
+        super.onCreate(state);store=new WorkspaceStore(this);plannerState=state;
         if(state!=null){taskFilter=state.getString("taskFilter","all");tab=state.getString("tab","tasks");taskId=state.getString("task");sessionId=state.getString("session");page=state.getString("page","");editing=state.getBoolean("editing");messageDraft=state.getString("messageDraft","");pickerTask=state.getString("pickerTask");pickerRelink=state.getString("pickerRelink");pickerCopy=state.getBoolean("pickerCopy");messageBefore=state.getLong("messageBefore",Long.MAX_VALUE);nativeHistoryCursor=state.getString("nativeHistoryCursor");ArrayList<String> ids=state.getStringArrayList("collapsed");if(ids!=null)collapsed.addAll(ids);}
         if(state==null)applyWorkspaceIntent(getIntent());
         safe(this::render);
@@ -109,19 +111,21 @@ public class WorkspaceActivity extends Activity {
         stashMessage();saveDraft();tab=target;taskId=null;sessionId=null;page="";editing=false;composer=null;messageDraft="";messageBefore=Long.MAX_VALUE;
         ++historyLoadGeneration;loadingHistory=false;nativeHistory=null;nativeHistoryCursor=null;nativeHistoryFailed=false;nativeHistoryRevision=-1;
         if("settings".equals(tab)&&"memories".equals(intent.getStringExtra("workspace_page")))page="memories";
+        String plannerView=intent.getStringExtra("workspace_planner_view");if(plannerView!=null&&Set.of("today","calendar","projects").contains(plannerView)){if(plannerPanel!=null){plannerPanel.view=plannerView;plannerPanel.selected="";}else{if(plannerState==null)plannerState=new Bundle();plannerState.putString("planner_view",plannerView);plannerState.putString("planner_selected","");}}
         String requestedTask=intent.getStringExtra("workspace_task");
         if("tasks".equals(tab)&&requestedTask!=null){try{call("task.get","id",requestedTask);taskId=requestedTask;}catch(Exception missing){toast("任务不存在或已删除");}}
         String requested=intent.getStringExtra("workspace_session");
         if("sessions".equals(tab)&&requested!=null){try{call("session.get","id",requested);sessionId=requested;}catch(Exception missing){toast("此会话已不存在");}}
         intent.removeExtra("workspace_tab");intent.removeExtra("workspace_session");
     }
+    @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){super.onRequestPermissionsResult(code,permissions,results);if(code==7114&&plannerPanel!=null)plannerPanel.show();}
     @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);applyWorkspaceIntent(intent);safe(this::render);}
     @Override protected void onSaveInstanceState(Bundle out){
-        saveDraft();out.putString("taskFilter",taskFilter);out.putString("tab",tab);out.putString("task",taskId);out.putString("session",sessionId);out.putString("page",page);out.putBoolean("editing",editing);out.putString("messageDraft",composer==null?messageDraft:composer.getText().toString());out.putString("pickerTask",pickerTask);out.putString("pickerRelink",pickerRelink);out.putBoolean("pickerCopy",pickerCopy);out.putLong("messageBefore",messageBefore);out.putString("nativeHistoryCursor",nativeHistoryCursor);out.putStringArrayList("collapsed",new ArrayList<>(collapsed));super.onSaveInstanceState(out);
+        if(plannerPanel!=null)plannerPanel.save(out);saveDraft();out.putString("taskFilter",taskFilter);out.putString("tab",tab);out.putString("task",taskId);out.putString("session",sessionId);out.putString("page",page);out.putBoolean("editing",editing);out.putString("messageDraft",composer==null?messageDraft:composer.getText().toString());out.putString("pickerTask",pickerTask);out.putString("pickerRelink",pickerRelink);out.putBoolean("pickerCopy",pickerCopy);out.putLong("messageBefore",messageBefore);out.putString("nativeHistoryCursor",nativeHistoryCursor);out.putStringArrayList("collapsed",new ArrayList<>(collapsed));super.onSaveInstanceState(out);
     }
     @Override protected void onPause(){saveDraft();stashMessage();unregisterReceiver(changes);refreshHandler.removeCallbacks(refreshContent);refreshHandler.removeCallbacks(deferredConversationRender);super.onPause();}
     @Override protected void onResume(){super.onResume();registerReceiver(changes,new android.content.IntentFilter(WorkspaceStore.CHANGED),"os.aios.permission.CORE_RUNTIME",null,android.content.Context.RECEIVER_EXPORTED);if(sessionId!=null){nativeHistoryRevision=-1;nativeHistoryFailed=false;}if(store!=null&&!editing&&!loadingMedia)safe(this::render);}
-    @Override protected void onDestroy(){if(searchPanel!=null)searchPanel.close();closeAutomation();mediaWorker.shutdown();store.close();super.onDestroy();}
+    @Override protected void onDestroy(){if(plannerPanel!=null)plannerPanel.close();if(searchPanel!=null)searchPanel.close();closeAutomation();mediaWorker.shutdown();store.close();super.onDestroy();}
 
     protected void addHostConfiguration(LinearLayout parent) {}
     /** Standalone navigation row (all corners 28dp). Hosts building groups use the positional overload. */
@@ -160,14 +164,16 @@ public class WorkspaceActivity extends Activity {
         shell.setOnApplyWindowInsetsListener((v,insets)->{android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.ime());v.setPadding(bars.left,bars.top,bars.right,bars.bottom);return insets;});
         if(tab.equals("search"))shell.addView(AiosUi.toolbar(this,getString(R.string.workspace_search),()->safe(()->{tab="tasks";page="";render();})));
         scroll=os.aios.core.ChatScrollFollow.create(this);scroll.setFillViewport(true);scroll.setDescendantFocusability(android.view.ViewGroup.FOCUS_BEFORE_DESCENDANTS);scroll.setVerticalScrollBarEnabled(false);content=column();content.setPadding(dp(16),0,dp(16),dp(24));scroll.addView(content);if(sessionId!=null)chatFollow.attach(scroll);FrameLayout body=new FrameLayout(this);body.addView(scroll,new FrameLayout.LayoutParams(-1,-1));shell.addView(body,new LinearLayout.LayoutParams(-1,0,1));
-        if(tab.equals("tasks")&&taskId==null){LinearLayout add=AiosUi.fab(this,"add",getString(R.string.workspace_new_task),()->safe(()->newTask(null)));FrameLayout.LayoutParams position=new FrameLayout.LayoutParams(-2,dp(56),Gravity.BOTTOM|Gravity.END);position.setMargins(dp(16),dp(16),dp(16),dp(16));body.addView(add,position);content.setPadding(dp(16),0,dp(16),dp(96));}
-        String[] tabs={"tasks","sessions","automation","skills","settings"},labels={getString(R.string.workspace_tasks),getString(R.string.workspace_sessions),getString(R.string.workspace_automation),getString(R.string.workspace_skills),getString(R.string.workspace_settings)},icons={"tasks","chat","automation","skills","settings"};
+        String[] tabs={"tasks","sessions","automation","skills","settings"},labels={getString(R.string.planner_today),getString(R.string.workspace_sessions),getString(R.string.workspace_automation),getString(R.string.workspace_skills),getString(R.string.workspace_settings)},icons={"tasks","chat","automation","skills","settings"};
         int selected=java.util.Arrays.asList(tabs).indexOf(tab);
         navigation=AiosUi.navigation(this,icons,labels,selected,at->leave(()->{tab=tabs[at];taskId=null;sessionId=null;messageDraft="";messageBefore=Long.MAX_VALUE;page="";render();}));
         if(taskId==null&&sessionId==null&&page.isEmpty())shell.addView(navigation);
         setContentView(shell);
         AiosTheme.window(this);
-        if(tab.equals("tasks")){if(taskId==null)taskList();else taskDetail();}
+        if(tab.equals("tasks")){if(taskId==null){
+            if(plannerPanel==null){plannerPanel=new PlannerPanel(this,store,new PlannerPanel.Host(){public void assistant(JSONObject item)throws Exception{startAssistantTask(item);}public void legacy(String id)throws Exception{taskId=id;render();}});plannerPanel.restore(plannerState);plannerState=null;}
+            plannerPanel.attach(content);
+        }else taskDetail();}
         else if(tab.equals("sessions")){if(sessionId==null)sessionList();else sessionDetail();}
         else if(tab.equals("automation"))renderAutomation(content);
         else if(tab.equals("skills"))skillList();
@@ -570,16 +576,16 @@ public class WorkspaceActivity extends Activity {
         LinearLayout bar=row();bar.setPadding(0,dp(8),0,dp(8));TextView title=AiosUi.title(this,getString(R.string.workspace_settings));title.setPadding(0,0,0,0);bar.addView(title,new LinearLayout.LayoutParams(0,-2,1));content.addView(bar);
         addHostConfiguration(content);
         sectionLabel("记忆与存储");
-        boolean autoSave=false;JSONArray preferences=call("settings.get").getJSONArray("items");for(int i=0;i<preferences.length();i++){JSONObject pref=preferences.getJSONObject(i);if(pref.getString("key").equals("memory_auto_save"))autoSave=pref.getString("value").equals("true");}
         settingRow(content,"memory","管理记忆","查看来源、修正内容或忘记",null,true,false,()->{page="memories";safe(this::render);});
-        settingRow(content,"book","自动保存明确事实","关闭后 AI 提炼的内容需先确认",AiosUi.m3switch(this,autoSave,value->safe(()->call("settings.set","key","memory_auto_save","value",Boolean.toString(value)))),false,false,null);
+        settingRow(content,"book",getString(R.string.memory_automatic_title),getString(R.string.memory_automatic_summary),null,false,false,null);
         settingRow(content,"image","媒体默认保存副本",mediaMode().equals("copy")?"附件复制到本机，占用更多空间":"引用原件，删除或失权后需重新关联",AiosUi.m3switch(this,mediaMode().equals("copy"),value->safe(()->call("settings.set","key","media_mode","value",value?"copy":"reference"))),false,true,null);
         space(content,8);content.addView(text("本地资料不跨设备同步。",12,MUTED));
     }
     private void memories() throws Exception {
+        if(memoryFilter.equals("candidate"))memoryFilter="active";
         detailToolbar("记忆",()->{page="";render();},AiosUi.iconButton(this,"add","新增记忆",()->safe(()->editMemory(null))));
         EditText search=editor("搜索记忆或历史消息",memoryQuery,false);search.setSingleLine(true);os.aios.core.DisplayText.editable(search);search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);search.setCompoundDrawablesWithIntrinsicBounds(new AiosIcon(this,"search",MUTED),null,null,null);search.setCompoundDrawablePadding(dp(12));search.setOnEditorActionListener((v,a,e)->{safe(()->{memoryQuery=search.getText().toString().trim();render();});return true;});content.addView(search);space(content,12);
-        LinearLayout chips=row();String[] filters={"active","candidate","history"},filterNames={"已记住","待确认","历史搜索"};for(int i=0;i<filters.length;i++){final String f=filters[i];LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.setMarginEnd(dp(8));chips.addView(AiosUi.chip(this,filterNames[i],f.equals(memoryFilter),()->safe(()->{memoryFilter=f;render();})),cp);}content.addView(chips);space(content,12);
+        LinearLayout chips=row();String[] filters={"active","history"},filterNames={getString(R.string.memory_saved_filter),getString(R.string.memory_history_filter)};for(int i=0;i<filters.length;i++){final String f=filters[i];LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.setMarginEnd(dp(8));chips.addView(AiosUi.chip(this,filterNames[i],f.equals(memoryFilter),()->safe(()->{memoryFilter=f;render();})),cp);}content.addView(chips);space(content,12);
         if(memoryFilter.equals("history")){
             if(memoryQuery.isEmpty()){empty("查找过去的讨论","输入关键词，搜索本地会话和已同步的小助手消息。");return;}
             JSONObject result=call("session.search","query",memoryQuery,"limit",30);JSONArray hits=result.getJSONArray("items");
@@ -592,11 +598,13 @@ public class WorkspaceActivity extends Activity {
         for(int i=0;i<items.length();i++){JSONObject m=items.getJSONObject(i);if(!memoryQuery.isEmpty()&&!matches.contains(m.getString("id"))&&!m.getString("content").contains(memoryQuery))continue;visible++;
             LinearLayout c=card(content);TextView body=text(m.getString("content"),16,INK);body.setTextIsSelectable(true);c.addView(body);long until=m.optLong("valid_until");String scope=m.optString("scope_type");String label=scope.equals("user")?"用户偏好 / 全局":scope.equals("task")?"关联任务":"legacy-computer-project".equals(m.optString("scope_id"))?"历史电脑项目（不用于本机记忆召回）":"本机 AIOS";
             TextView metaLine=text((m.optInt("pinned")==1?"置顶 · ":"")+label+" · "+android.text.format.DateFormat.format("M月d日 HH:mm",m.getLong("updated_at"))+(until==0?"":until<=System.currentTimeMillis()?" · 已过期":" · 有效至 "+android.text.format.DateFormat.format("M月d日",until)),12,MUTED);c.addView(metaLine);
+            int evidence=m.optString("evidence_type").equals("inferred")?R.string.memory_evidence_inferred:R.string.memory_evidence_explicit;
+            int confidence=m.optString("confidence").equals("high")?R.string.memory_confidence_high:m.optString("confidence").equals("low")?R.string.memory_confidence_low:R.string.memory_confidence_medium;
+            c.addView(text(getString(R.string.memory_evidence_summary,getString(evidence),getString(confidence)),12,MUTED));
             String source=WorkspaceStore.nullable(m,"source_session_id");
-            if(memoryFilter.equals("candidate")){c.addView(AiosUi.actions(this,textButton("拒绝",()->{call("memory.resolve","id",m.getString("id"),"expected_revision",m.getLong("revision"),"decision","reject");render();}),button("替代旧记忆",()->replaceMemory(m)),primary("接受",()->{call("memory.resolve","id",m.getString("id"),"expected_revision",m.getLong("revision"),"decision","accept");render();})));}
             c.addView(AiosUi.actions(this,source==null?null:textButton("来源会话",()->openSession(source)),textButton("编辑",()->editMemory(m)),textButton(m.optInt("pinned")==1?"取消置顶":"置顶",()->{call("memory.update","id",m.getString("id"),"expected_revision",m.getLong("revision"),"pinned",m.optInt("pinned")!=1);render();}),textButton("删除",()->new AlertDialog.Builder(this).setTitle(os.aios.core.DisplayText.clean("忘记这条记忆？")).setMessage(os.aios.core.DisplayText.clean("将移除记忆及检索索引，原始会话仍保留。下一轮会用新会话避免沿用旧上下文。")).setPositiveButton(os.aios.core.DisplayText.clean("删除"),(d,w)->safe(()->{call("memory.delete","id",m.getString("id"),"expected_revision",m.getLong("revision"));render();})).setNegativeButton(os.aios.core.DisplayText.clean("取消"),null).show())));
         }
-        if(visible==0)empty(memoryFilter.equals("candidate")?"没有待确认的记忆":"没有匹配的记忆","可以手动添加，也可以从会话消息保存。");
+        if(visible==0)empty(getString(R.string.memory_empty_title),getString(R.string.memory_empty_summary));
     }
     private void editMemory(JSONObject memory)throws Exception{
         LinearLayout form=column();EditText body=editor("希望记住什么？",memory==null?"":memory.getString("content"),true);body.setMinLines(3);form.addView(body);space(form,12);
@@ -616,5 +624,5 @@ public class WorkspaceActivity extends Activity {
         if(targets.isEmpty()){toast("没有相同范围的旧记忆，可以直接接受。");return;}
         new AlertDialog.Builder(this).setTitle(os.aios.core.DisplayText.clean("选择要替代的旧记忆")).setItems(os.aios.core.DisplayText.clean(titles.toArray(new String[0])),(d,w)->safe(()->{JSONObject target=targets.get(w);call("memory.resolve","id",candidate.getString("id"),"expected_revision",candidate.getLong("revision"),"decision","replace","target_id",target.getString("id"),"target_revision",target.getLong("revision"));render();})).setNegativeButton(os.aios.core.DisplayText.clean("取消"),null).show();
     }
-    @Override public void onBackPressed(){if(tab.equals("automation")&&handleAutomationBack())return;stashMessage();leave(()->{if(taskId!=null){taskId=null;render();}else if(sessionId!=null){sessionId=null;composer=null;messageDraft="";render();}else if(!page.isEmpty()){page="";render();}else if(!tab.equals("tasks")){tab="tasks";render();}else super.onBackPressed();});}
+    @Override public void onBackPressed(){if(tab.equals("tasks")&&taskId==null&&plannerPanel!=null&&!plannerPanel.selected.isEmpty()){plannerPanel.selected="";plannerPanel.show();return;}if(tab.equals("automation")&&handleAutomationBack())return;stashMessage();leave(()->{if(taskId!=null){taskId=null;render();}else if(sessionId!=null){sessionId=null;composer=null;messageDraft="";render();}else if(!page.isEmpty()){page="";render();}else if(!tab.equals("tasks")){tab="tasks";render();}else super.onBackPressed();});}
 }

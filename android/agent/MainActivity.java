@@ -111,7 +111,7 @@ public class MainActivity extends WorkspaceActivity {
     @Override protected void onSaveInstanceState(android.os.Bundle state){if(automationPanel!=null)state.putBundle("automation_state",automationPanel.saveState());super.onSaveInstanceState(state);}
     private java.util.concurrent.ExecutorService accountWorker;
     private CodexAccountClient accountClient;
-    private TextView accountTitle,accountSummary,modelSummary,effortSummary;
+    private TextView accountTitle,accountSummary,modelSummary,effortSummary,fastSummary;
     private int dp(int n){return AiosUi.dp(this,n);}
     /** Account card at the top of Settings: avatar, provider / account line, chevron to account management. */
     private void addAccountCard(LinearLayout panel) {
@@ -125,7 +125,7 @@ public class MainActivity extends WorkspaceActivity {
         if(accountClient==null)accountClient=new CodexAccountClient(this);
         final TextView title=accountTitle,summary=accountSummary;
         accountWorker.execute(()->{
-            String name,detail,currentModel="",currentEffort="";
+            String name,detail,currentModel="",currentEffort="",currentFast="";
             try{JSONObject s=accountClient.call(new JSONObject().put("op","accounts/status"));String provider=s.optString("provider"),state=s.optString("state");
                 if("chatgpt".equals(provider)){name="ChatGPT / GPT";
                     if("authenticated".equals(state))detail=s.optString("email","").replaceAll("^$",getString(R.string.account_card_saved))+(s.optString("plan").isEmpty()?"":" · "+s.optString("plan"))+getString(R.string.account_card_verify);
@@ -133,10 +133,27 @@ public class MainActivity extends WorkspaceActivity {
                 }else{JSONObject profiles=s.optJSONObject("profiles"),cfg=profiles==null?null:profiles.optJSONObject(provider);name=getString("openai".equals(provider)?R.string.gpt_api_title:"deepseek".equals(provider)?R.string.account_deepseek:"glm".equals(provider)?R.string.account_glm:"qwen".equals(provider)?R.string.account_qwen:R.string.account_custom);
                     detail=getString(R.string.account_card_api,cfg==null?getString(R.string.account_card_unknown):cfg.optString("model"))+getString(R.string.account_card_verify);
                 }
-                currentModel=s.optString("model","").replaceAll("^$",getString(R.string.account_model_auto));currentEffort=effortName(s.optString("effort"));
+                currentModel=s.optString("model","").replaceAll("^$",getString(R.string.account_model_auto));currentEffort=effortName(s.optString("effort"));currentFast=fastLabel(s);
             }catch(Exception e){name=getString(R.string.account_card_title);detail=accountClient.isRuntimeInstalled()?getString(R.string.account_card_failed):getString(R.string.account_runtime_missing);}
-            final String n=name,d=detail,m=currentModel,ef=currentEffort;runOnUiThread(()->{if(isDestroyed()||accountTitle!=title)return;title.setText(n);summary.setText(d);if(modelSummary!=null)modelSummary.setText(m.isEmpty()?getString(R.string.account_read_unavailable):m);if(effortSummary!=null)effortSummary.setText(ef.isEmpty()?getString(R.string.account_read_unavailable):ef);});
+            final String n=name,d=detail,m=currentModel,ef=currentEffort,fs=currentFast;runOnUiThread(()->{if(isDestroyed()||accountTitle!=title)return;title.setText(n);summary.setText(d);if(fastSummary!=null)fastSummary.setText(fs.isEmpty()?getString(R.string.account_read_unavailable):fs);if(modelSummary!=null)modelSummary.setText(m.isEmpty()?getString(R.string.account_read_unavailable):m);if(effortSummary!=null)effortSummary.setText(ef.isEmpty()?getString(R.string.account_read_unavailable):ef);});
         });
+    }
+    private String fastLabel(JSONObject s){return getString(!s.optBoolean("fastAvailable")?R.string.account_fast_unavailable:s.optBoolean("fastEnabled")?R.string.account_fast_on:R.string.account_fast_off);}
+    private void selectFast(android.view.View row){
+        row.setEnabled(false);accountWorker.execute(()->{try{
+            JSONObject s=accountClient.call(new JSONObject().put("op","accounts/status"));
+            runOnUiThread(()->{if(isDestroyed())return;row.setEnabled(true);
+                if(!s.optBoolean("fastAvailable")){android.widget.Toast.makeText(this,getString(R.string.account_fast_unavailable),1).show();return;}
+                new android.app.AlertDialog.Builder(this).setTitle(getString(R.string.account_fast_title)).setMessage(getString(R.string.account_fast_hint))
+                    .setNegativeButton(getString(R.string.account_cancel),null)
+                    .setPositiveButton(getString(s.optBoolean("fastEnabled")?R.string.account_fast_disable:R.string.account_fast_enable),(d,w)->{
+                        row.setEnabled(false);accountWorker.execute(()->{try{
+                            JSONObject result=accountClient.call(new JSONObject().put("op","accounts/fast/save").put("params",new JSONObject().put("provider",s.getString("provider")).put("enabled",!s.optBoolean("fastEnabled"))));
+                            runOnUiThread(()->{if(!isDestroyed()){row.setEnabled(true);updateModelSummary(result);android.widget.Toast.makeText(this,getString(R.string.account_fast_saved),0).show();}});
+                        }catch(Exception e){runOnUiThread(()->{if(!isDestroyed()){row.setEnabled(true);android.widget.Toast.makeText(this,getString(R.string.account_retry_save),1).show();}});}});
+                    }).show();
+            });
+        }catch(Exception e){runOnUiThread(()->{if(!isDestroyed()){row.setEnabled(true);android.widget.Toast.makeText(this,getString(R.string.account_read_unavailable),1).show();}});}});
     }
     private String effortName(String effort){switch(effort){case "":return getString(R.string.account_effort_auto);case "none":return getString(R.string.account_effort_none);case "minimal":return getString(R.string.account_effort_minimal);case "low":return getString(R.string.account_effort_low);case "medium":return getString(R.string.account_effort_medium);case "high":return getString(R.string.account_effort_high);case "xhigh":return getString(R.string.account_effort_xhigh);case "max":return getString(R.string.account_effort_max);case "ultra":return getString(R.string.account_effort_ultra);default:return effort;}}
     private void selectReasoning(android.view.View row){row.setEnabled(false);accountWorker.execute(()->{try{
@@ -150,7 +167,7 @@ public class MainActivity extends WorkspaceActivity {
             }catch(Exception e){runOnUiThread(()->{if(!isDestroyed()){row.setEnabled(true);android.widget.Toast.makeText(this,os.aios.core.DisplayText.clean(getString(R.string.account_retry_save)),1).show();}});}});}).setNegativeButton(os.aios.core.DisplayText.clean(getString(R.string.account_cancel)),null).show();
         });
     }catch(Exception e){runOnUiThread(()->{if(!isDestroyed()){row.setEnabled(true);android.widget.Toast.makeText(this,os.aios.core.DisplayText.clean(getString(R.string.account_effort_read_failed)),1).show();}});}});}
-    private void updateModelSummary(JSONObject result){if(modelSummary!=null)modelSummary.setText(result.optString("model","").replaceAll("^$",getString(R.string.account_model_auto)));if(effortSummary!=null)effortSummary.setText(effortName(result.optString("effort")));}
+    private void updateModelSummary(JSONObject result){if(fastSummary!=null)fastSummary.setText(fastLabel(result));if(modelSummary!=null)modelSummary.setText(result.optString("model","").replaceAll("^$",getString(R.string.account_model_auto)));if(effortSummary!=null)effortSummary.setText(effortName(result.optString("effort")));}
     private void selectModel(android.view.View row){
         row.setEnabled(false);if(modelSummary!=null)modelSummary.setText("正在读取模型…");accountWorker.execute(()->{try{
             JSONObject s=accountClient.call(new JSONObject().put("op","accounts/models"));
@@ -181,6 +198,9 @@ public class MainActivity extends WorkspaceActivity {
         final LinearLayout[] model=new LinearLayout[1],effort=new LinearLayout[1];
         model[0]=settingRow(panel,"model",getString(R.string.account_model_label),getString(R.string.account_reading),null,true,false,()->selectModel(model[0]));modelSummary=summaryOf(model[0]);
         effort[0]=settingRow(panel,"tune",getString(R.string.account_effort_title),getString(R.string.account_reading),null,false,false,()->selectReasoning(effort[0]));effortSummary=summaryOf(effort[0]);
+        final LinearLayout[] fast=new LinearLayout[1];
+        fast[0]=settingRow(panel,"tune",getString(R.string.account_fast_title),getString(R.string.account_reading),null,false,false,()->selectFast(fast[0]));fastSummary=summaryOf(fast[0]);
+        settingRow(panel,getString(R.string.speech_settings_title),getString(R.string.speech_settings_summary),()->startActivity(new Intent(this,SpeechSettingsActivity.class)));
         NotificationHooks notificationSettings=AgentFeatureBindings.notifications();if(notificationSettings!=null)notificationSettings.settings(this,panel);
         DeviceHost.ui().addOptionalAppsSettings(this,panel);
         settingRow(panel,"model",getString(R.string.models_title),getString(R.string.models_description),null,false,false,()->startActivity(new Intent(this,ModelManagementActivity.class)));

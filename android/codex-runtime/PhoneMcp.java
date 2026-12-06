@@ -4,6 +4,15 @@ import java.util.*;
 
 /** Host-side MCP adapter using the packaged native client and phone-owned credentials. */
 final class PhoneMcp implements RuntimeExtension.Mcp {
+ static String connectionStatus(JSONObject current){
+  String explicit=current.isNull("runtimeStatus")?"":current.optString("runtimeStatus");
+  if(!explicit.isEmpty())return explicit;
+  // Older native clients omit runtimeStatus. A successful nonempty discovery is
+  // transport evidence; authStatus=unsupported only describes native OAuth support.
+  if(!current.isNull("toolsError")&&!current.optString("toolsError").isEmpty())return "failed";
+  JSONObject tools=current.optJSONObject("tools");
+  return tools!=null&&tools.length()>0?"connected":"";
+ }
  private final CodexProcess process;
  private String thread="";
  PhoneMcp(CodexProcess p){process=p;}
@@ -37,7 +46,7 @@ final class PhoneMcp implements RuntimeExtension.Mcp {
     // not APK-specific paths, so updates resolve the current installed runtime.
     LinkedHashSet<String> names=new LinkedHashSet<>();JSONArray supplied=value.optJSONArray("env_vars");
     if(supplied!=null)for(int i=0;i<supplied.length();i++)names.add(supplied.getString(i));
-    names.addAll(Arrays.asList("AIOS_NODE","AIOS_CLI_ROOT","npm_config_cache","npm_config_script_shell","TMPDIR","NODE_EXTRA_CA_CERTS","HTTP_PROXY","HTTPS_PROXY","ALL_PROXY","NO_PROXY","http_proxy","https_proxy","all_proxy","no_proxy"));
+    names.addAll(Arrays.asList("AIOS_NODE","AIOS_CLI_ROOT","NODE_OPTIONS","AIOS_CREDENTIAL_SOCKET","AIOS_CREDENTIAL_TOKEN","npm_config_cache","npm_config_script_shell","TMPDIR","NODE_EXTRA_CA_CERTS","HTTP_PROXY","HTTPS_PROXY","ALL_PROXY","NO_PROXY","http_proxy","https_proxy","all_proxy","no_proxy"));
     value.put("env_vars",new JSONArray(names));
    }
    if(value.toString().length()>64000)throw new IllegalArgumentException(process.context.getString(R.string.extension_error_config_size));
@@ -74,10 +83,11 @@ final class PhoneMcp implements RuntimeExtension.Mcp {
    return new JSONObject().put("state","needs_user_consent").put("provider",provider).put("authorization_url",login.getString("authorizationUrl")).put("login_id",login.optString("loginId"));
   }
   JSONObject current=status(provider);
-  String connection=current.optString("runtimeStatus"),auth=current.optString("authStatus");
+  String connection=connectionStatus(current),auth=current.optString("authStatus");
   if(operation.equals("apps.mcp.authorization")){
    String state=connection.equals("authenticationRequired")||auth.equals("notLoggedIn")?"permission_required":connection.equals("connected")?"succeeded":connection.equals("failed")?"failed":connection.equals("disabled")?"denied":"pending";
-   return new JSONObject().put("state",state).put("provider",provider).put("auth_status",auth).put("connection_status",connection);
+   String authorization=auth.equals("unsupported")&&server.has("command")?"provider_managed":auth;
+   return new JSONObject().put("state",state).put("provider",provider).put("auth_status",authorization).put("native_auth_status",auth).put("connection_status",connection);
   }
   if(connection.equals("authenticationRequired")||auth.equals("notLoggedIn"))return new JSONObject().put("state","permission_required").put("permission","provider_oauth").put("provider",provider);
   JSONObject tools=current.optJSONObject("tools");if(tools==null||!current.isNull("toolsError")&&!current.optString("toolsError").isEmpty())throw new IllegalStateException("Provider tool discovery failed");

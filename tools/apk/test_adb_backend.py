@@ -1,10 +1,9 @@
+import os
 from pathlib import Path
-import subprocess,xml.etree.ElementTree as ET,sys
+import subprocess,xml.etree.ElementTree as ET
 r=Path(__file__).resolve().parents[2]
 out=r/'tools/apk/state/adb-backend-tests';out.mkdir(parents=True,exist_ok=True)
-sys.path.insert(0,str(r/'tools/lineage'))
-from paths import LINEAGE
-j=LINEAGE/'prebuilts/jdk/jdk21/linux-x86/bin'
+j=(Path(os.environ.get('AIOS_LINEAGE_ROOT', Path(__file__).resolve().parents[3] / 'lineage')) / 'prebuilts/jdk/jdk21/linux-x86/bin')
 subprocess.run([str(j/'javac'),'-d',str(out),str(r/'android/host-apk/shell/os/aios/apk/shell/SharedPath.java'),str(r/'tests/apk-adb/SharedPathTests.java')],check=True)
 subprocess.run([str(j/'java'),'-cp',str(out),'os.aios.apk.shell.SharedPathTests'],check=True)
 shell=(r/'android/host-apk/shell/os/aios/apk/shell/ShellMain.java').read_text()

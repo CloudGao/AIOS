@@ -127,6 +127,10 @@ final class UiSessionManager {
         return new JSONObject().put("state","succeeded").put("max_foreground_sessions",1).put("bridge_protocol",5).put("sessions",all).put("active_count",active).put("slot_count",sessions.size()).put("max_background_slots",MAX_SLOTS).put("max_concurrent_ui_tasks",MAX_ACTIVE);
     }
     JSONObject dispatch(JSONObject q)throws Exception{
+        try {UiSemanticTree.validate(q);return dispatchChecked(q);}
+        catch(UiSemanticTree.Invalid e){return new JSONObject().put("state","invalid_arguments").put("reason",e.code).put("session_id",q.optString("session_id")).put("executed",false).put("detail",service.getString(R.string.ui_semantic_invalid_request));}
+    }
+    JSONObject dispatchChecked(JSONObject q)throws Exception{
         String op=q.getString("op");
         String thread=q.optString("_caller_thread");
         if(q.has("_caller_thread")&&thread.isEmpty())return new JSONObject().put("state","conversation_required").put("executed",false);
@@ -167,10 +171,48 @@ final class UiSessionManager {
             return listing().put("state",id.isEmpty()?"session_id_required":"session_not_found").put("executed",false);
         }
         if(!thread.isEmpty()&&!thread.equals(AssistantConversation.uiOwner(service,task.taskId).optString("thread_id")))return new JSONObject().put("state","session_owned_by_other_conversation").put("executed",false);
+        if(!thread.isEmpty()&&service.scheduledAssistants!=null){
+            JSONObject access=service.scheduledAssistants.internal("screen.access",new JSONObject().put("session_id",task.taskId).put("thread_id",thread).put("operation",op));
+            if(!access.optBoolean("allowed"))return task.status().put("state",access.optString("state")).put("executed",false).put("detail",service.getString(R.string.screen_context_unavailable));
+        }
         if(op.equals("handover")&&!thread.isEmpty())return screenRouter.choose(task.target,thread,selected->selected.equals("background")?task.status():task.dispatch(q));
         JSONObject result=task.dispatch(q);
         if(task.state.equals("closed")){sessions.remove(task.taskId);task.destroy();}
         persist();return result;
+    }
+    void releaseScheduledScreen(String id)throws Exception{
+        FutureTask<Void> job=new FutureTask<>(()->{
+            JSONObject life=service.scheduledAssistants.internal("screen.lifecycle",new JSONObject().put("session_id",id));
+            UiSessionController task=find(id);
+            if(task!=null&&life.optBoolean("release")){
+                // A protected permission handoff still uses the existing close guard.
+                task.dispatch(new JSONObject().put("op","close"));
+                removeClosed();persist();
+            }
+            return null;
+        });handler.post(job);try{job.get(15,TimeUnit.SECONDS);}catch(TimeoutException timeout){job.cancel(false);throw timeout;}
+    }
+    void acceptScheduledScreens(JSONObject handoff,String thread,String execution)throws Exception{
+        FutureTask<Void> job=new FutureTask<>(()->{
+            JSONObject current=service.scheduledAssistants.current(new JSONObject().put("id",execution));
+            if(!current.optString("state").equals("preparing")&&!current.optString("state").equals("running"))return null;
+            JSONArray ids=handoff.getJSONArray("session_ids");
+            for(int i=0;i<ids.length();i++){
+                String id=ids.getString(i);UiSessionController task=find(id);
+                String owner=AssistantConversation.uiOwner(service,id).optString("thread_id");
+                if(task==null||task.session==null||task.mirrorUserControl||(!owner.equals(thread)&&!owner.equals(handoff.optString("source_thread"))))throw new IllegalStateException(service.getString(R.string.screen_context_lost));
+                JSONObject slots=service.scheduledAssistants.core.call("automation","assistant.status",new JSONObject());
+                boolean held=false;JSONArray all=slots.getJSONArray("slots");
+                for(int j=0;j<all.length();j++){JSONObject slot=all.getJSONObject(j);if(id.equals(slot.optString("session_id"))&&execution.equals(slot.optString("owner")))held=true;}
+                if(!held)throw new IllegalStateException(service.getString(R.string.screen_context_lost));
+            }
+            for(int i=0;i<ids.length();i++){
+                String id=ids.getString(i);
+                AssistantConversation.transferScheduledScreen(service,id,handoff.optString("source_thread"),thread);
+                UiSessionController task=find(id);task.retention="idle";task.ownerStoppedSince=0;task.saved.edit().putString("retention","idle").apply();task.invalidate();
+            }
+            return null;
+        });handler.post(job);try{job.get(15,TimeUnit.SECONDS);}catch(TimeoutException timeout){job.cancel(false);throw timeout;}
     }
     JSONObject open(Intent intent)throws Exception{return open(intent,"background","");}
     JSONObject open(Intent intent,String mode,String sessionId)throws Exception{return open(intent,mode,sessionId,caller.get()==null?"":caller.get());}
@@ -195,6 +237,11 @@ final class UiSessionManager {
         if(!AppDiscovery.isHandler(component.flattenToString(),components))return new JSONObject().put("state","selection_required").put("candidates",candidates).put("executed",false).put("reason","Choose an installed handler matching the user's requested app; do not launch the system resolver as an application").put("next_step","For maps.open/browser.open retry with a candidate package and explicit mode. If the thread has an older dedicated tool schema, use aios_phone_action with capability and arguments. For other workflows open the requested candidate app and use its UI; do not guess a default.");
         intent.setComponent(component);
         String pkg=component.getPackageName();
+        UiSessionController existing=owner(pkg);
+        if(existing!=null&&!thread.isEmpty()&&service.scheduledAssistants!=null){
+            JSONObject access=service.scheduledAssistants.internal("screen.access",new JSONObject().put("session_id",existing.taskId).put("thread_id",thread).put("operation","launch"));
+            if(!access.optBoolean("allowed"))return existing.status().put("state",access.optString("state")).put("executed",false).put("detail",service.getString(R.string.screen_context_unavailable));
+        }
         String selectedMode=screenRouter.mode(pkg,mode,thread);
         if(selectedMode.equals("choice"))return screenRouter.choose(pkg,thread,selected->open(intent,selected,sessionId,thread));
         JSONObject unavailable=AgentCapabilities.guard(service,selectedMode.equals("foreground")?"screen.foreground.launch":"screen.virtual.launch");

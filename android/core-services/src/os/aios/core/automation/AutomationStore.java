@@ -9,7 +9,7 @@ import org.json.*;
 /** Separate durable database; all methods are serialized by AutomationService's monitor. */
 final class AutomationStore extends SQLiteOpenHelper {
     AutomationStore(Context c){this(c,"aios_automation.db");}
-    AutomationStore(Context c,String database){super(c,database,null,6);setWriteAheadLoggingEnabled(true);}
+    AutomationStore(Context c,String database){super(c,database,null,7);setWriteAheadLoggingEnabled(true);}
     public void onCreate(SQLiteDatabase db){
         db.execSQL("CREATE TABLE jobs(id TEXT PRIMARY KEY, job_key TEXT UNIQUE NOT NULL, doc TEXT NOT NULL)");
         db.execSQL("CREATE TABLE runs(id TEXT PRIMARY KEY, job_id TEXT NOT NULL, started INTEGER NOT NULL, doc TEXT NOT NULL)");
@@ -18,8 +18,10 @@ final class AutomationStore extends SQLiteOpenHelper {
         createRuntime(db);
         createNative(db);
         AssistantScheduler.schema(db);
+        ProactiveFollowups.schema(db);
     }
     public void onUpgrade(SQLiteDatabase db,int a,int b){
+        if(a<7)ProactiveFollowups.schema(db);
         if(a<6)AssistantScheduler.schema(db);
         if(a<5)createNative(db);
         if(a<2)createRuntime(db);

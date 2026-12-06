@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_semantic_invalid_request">Invalid UI observation parameters or element reference. Read the current tree again; use a returned reference with its observation ID, or valid query options.</string>
+</resources>

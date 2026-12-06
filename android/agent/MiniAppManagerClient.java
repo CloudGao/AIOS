@@ -5,7 +5,7 @@ import android.os.Bundle;
 import org.json.JSONObject;
 final class MiniAppManagerClient {
  static JSONObject execute(Context c,String action,JSONObject p)throws Exception {
-  if(!java.util.Set.of("install","catalog","list","get","begin","write","publish","discard","open","rollback","uninstall").contains(action))throw new IllegalArgumentException("Unknown MiniApp operation");
+  if(!java.util.Set.of("install","catalog","list","get","begin","write","publish","discard","open","rollback","uninstall","data.discover","data.read","data.write","data.status","data.cancel").contains(action))throw new IllegalArgumentException("Unknown MiniApp operation");
   Bundle b=new Bundle();b.putString("json",p.toString());
   if(action.equals("install")){
    String id=p.getString("id");if(!id.matches("[a-z][a-z0-9-]{2,47}"))throw new IllegalArgumentException("Invalid app id");

@@ -1,0 +1,4 @@
+<resources>
+    <string name="planner_open">Open Today and the system-connected calendar</string>
+    <string name="planner_unavailable">The planning app is unavailable.</string>
+</resources>

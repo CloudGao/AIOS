@@ -54,16 +54,16 @@
       "bytes": 1894
     },
     "android/agent/AgentService.java": {
-      "sha256": "33221447921c9997dbd6968ab9f7bd2961d109eae1c784ec58cdb2d0b8e85a44",
-      "bytes": 13494
+      "sha256": "3d5e025180147aae9be55fcd4a455a2cd4c3b92e21ac671c7132693ce3e9e29f",
+      "bytes": 13987
     },
     "android/agent/Android.bp": {
       "sha256": "9b2693e3c70cdc6728d56aef768e3cd652aa9ca87c9a87049f818d6909ac43df",
       "bytes": 1278
     },
     "android/agent/AndroidManifest.xml": {
-      "sha256": "c5c7d3885f8f3b0414c530f00aa1de10eded76e8fd3abf845446c7ba135af502",
-      "bytes": 13568
+      "sha256": "b248c859891b1ae48644520c82600e22375c43772753c574cf2d9932d550e05f",
+      "bytes": 13646
     },
     "android/agent/AppCapabilityCatalog.java": {
       "sha256": "5966aaaf9ff47c507d5e82c0e29907190f92a2e28357314a799a884ce888ee77",
@@ -74,8 +74,8 @@
       "bytes": 736
     },
     "android/agent/AssistantActivity.java": {
-      "sha256": "e3dbc7bc4b252d8806619e59336cc0b9879220658eb5d8e3b5d2068d98265623",
-      "bytes": 9883
+      "sha256": "2cd1a0eeb5f5f31ba35ce96c4bfedbc1819eb8b36bf5fcaf91949415f4b50e2c",
+      "bytes": 10666
     },
     "android/agent/AssistantAttachmentActivity.java": {
       "sha256": "2d1eb706e989d4691085109ce1337a56780bbe7e9f34b9d9369ec78d6cfc4d39",
@@ -98,12 +98,12 @@
       "bytes": 666
     },
     "android/agent/AssistantCodexBridge.java": {
-      "sha256": "32a01d4ed3bac2a3ae2ed750a70330145407d4171182dda86504fff1b0874ad2",
-      "bytes": 40007
+      "sha256": "9d56eeb74d5f03d85ee1101cc4611aaf4ad3c0debe3de9b1b9d91e582d2af044",
+      "bytes": 39741
     },
     "android/agent/AssistantConversation.java": {
-      "sha256": "0d6df43ff0ceb17568b417863bb8e1909faf0e71b7da563e2c9634b42c2b2f2a",
-      "bytes": 23434
+      "sha256": "03ed086eace77bce6639429046d2f4fe0447c03ca715a570ce0f2a0cce62bd1d",
+      "bytes": 24415
     },
     "android/agent/AssistantFollowups.java": {
       "sha256": "d7261142bad5a9c844c9661c040912980160ca20b753133ac02685401460206e",
@@ -158,8 +158,12 @@
       "bytes": 1463
     },
     "android/agent/BackgroundExpiry.java": {
-      "sha256": "9f513c9b572b63df118172c3b53b674dcd342776c0f149755418ab650e791e4e",
+      "sha256": "1fa0b53c8ae58ae889f2d56d3c6cce27371f01a7c39fb6e662145245dbf03e52",
       "bytes": 215
+    },
+    "android/agent/CloudSpeechInput.java": {
+      "sha256": "d53db05268fc3f43afebbb39d70712360094a5f3d9c2a6c58b3a06516f41c1f7",
+      "bytes": 6108
     },
     "android/agent/CodexAccountClient.java": {
       "sha256": "2cc142416c35f6d3b434cde0817f23e0466ed66346771f64fd661201148af38e",
@@ -174,8 +178,8 @@
       "bytes": 2748
     },
     "android/agent/CodexToolGateway.java": {
-      "sha256": "8359ec0a458225b53672a74c2e0138e59f202a11797036441258c19350086035",
-      "bytes": 45588
+      "sha256": "f3559b9bf7abba685c6623e8fc8844fb9b4cab2705113c6f8cf058133612b56b",
+      "bytes": 49981
     },
     "android/agent/ControlActivity.java": {
       "sha256": "97af3024f5258366dc25ab4af0d2758381c483b57cf6a4550985fdd5a9152666",
@@ -186,12 +190,12 @@
       "bytes": 2099
     },
     "android/agent/DeviceSearchAdapter.java": {
-      "sha256": "bd8c328d7216af73344c7763c9a12e509f6ff6ffc67e8eba7c5e1940d7f453d5",
-      "bytes": 8871
+      "sha256": "d0d46d64b895958d81572e1bfdcb71b318a99b048cf32f0c561afd36f5455e66",
+      "bytes": 9560
     },
     "android/agent/DeviceSearchService.java": {
-      "sha256": "f7c30a56a4c03e8ede7c0bd46bf999b296f14fa73883dc9b35a0ea6d4940355e",
-      "bytes": 4207
+      "sha256": "af7c8af7812e310bd0bfdbe8b24e38351941321160ee0ce55d83914a66fdbed7",
+      "bytes": 4274
     },
     "android/agent/DocumentStorageService.java": {
       "sha256": "2a1269b135133456d68a87955546bf9e73e4bd678d06ee209060c0e464bf464d",
@@ -202,8 +206,8 @@
       "bytes": 1425
     },
     "android/agent/DreamPanel.java": {
-      "sha256": "45eafd631aadf1473de8ac81b97d48f5cdd4b60b04adb044fd21ade3a51ac303",
-      "bytes": 18692
+      "sha256": "a76c86c887053fb37b7fc3f1a98ec971b3ab72b1f522c5b0fcef041e7a13dc4f",
+      "bytes": 18686
     },
     "android/agent/DreamScheduleWorker.java": {
       "sha256": "f20b91ae93c821cbf14d15224669961e4364a5e28a1e22c7c7913a2626ac0ba5",
@@ -242,8 +246,8 @@
       "bytes": 2276
     },
     "android/agent/ForegroundUiSession.java": {
-      "sha256": "341a5d16bb47b520356a09c078ba3dd9203bf7f46c543ceb113fd69717abe81b",
-      "bytes": 20159
+      "sha256": "06fc0bd8bdbd86cc9f9fa6053a04ba1e7d8ccc1f5125b2dcb743285214b90e1f",
+      "bytes": 21777
     },
     "android/agent/GoogleRegistrationActivity.java": {
       "sha256": "330e1a10e257e5d21d393d1e255a4670c8a174d811b2e077337c00fb4ff769d4",
@@ -266,8 +270,8 @@
       "bytes": 9423
     },
     "android/agent/InterventionCoordinator.java": {
-      "sha256": "8db95a98f83951d0078520257250cdcf9b515e653f39738c91ae56682fa66fcf",
-      "bytes": 17908
+      "sha256": "b3cc456f5459edc7a07b46628fdbd44929ce0b3b7ad72b747a7186714a196eab",
+      "bytes": 17839
     },
     "android/agent/InterventionStore.java": {
       "sha256": "ea85f70b49fa2d3675572eaee704ff58a81a47bb98c1ac2053135b7d2650ebf6",
@@ -278,12 +282,12 @@
       "bytes": 2802
     },
     "android/agent/MainActivity.java": {
-      "sha256": "4d0324adf6cc26f6f590f67df9bac6862d2c3ecc080dbc073a5955d82297e9d4",
-      "bytes": 26684
+      "sha256": "d4275b27d3073119ed6c6d45f35ab377635e908dd7f90e2b3d6a5c1fa20ea675",
+      "bytes": 29304
     },
     "android/agent/MiniAppManagerClient.java": {
-      "sha256": "a899f08ef3a31659f7be430d71301f4b87d1abc6b381757b762217c9df156dd8",
-      "bytes": 1439
+      "sha256": "c1cefba3350435ad124eb85eb6985579b500b6d4eeccea044f863291a9860c92",
+      "bytes": 1508
     },
     "android/agent/MinutesCodexBridge.java": {
       "sha256": "04137761030e4a782ee2a65c7ac7d4f403a6f1ece9fed32aa9cb0e7d301c4bbd",
@@ -366,16 +370,20 @@
       "bytes": 12804
     },
     "android/agent/PhoneNotifications.java": {
-      "sha256": "4b93679ce543555e1bc74deeb9db86075c34e7e3f13292d3a8d7b4108c7bf981",
-      "bytes": 5266
+      "sha256": "101e962e4b25fa3d8d5768c8386109405686acdbe826ddd9242646908f52eb5a",
+      "bytes": 5283
+    },
+    "android/agent/PlannerMaintenance.java": {
+      "sha256": "4f2532fd0303596b416e1d98fc688a2b9ac895dac881c4bfca3bc9a0dc217d63",
+      "bytes": 4433
     },
     "android/agent/PlatformServices.java": {
       "sha256": "71c6761b3486daff616798e7ee933c735cad49527fe3c4aaa37f92208251934a",
       "bytes": 4095
     },
     "android/agent/ScheduledAssistantCoordinator.java": {
-      "sha256": "4ca59a0a5da251dc02b50d60c0154e82ffa5b79f7ea2d9ed6b022251c8fbb80f",
-      "bytes": 20222
+      "sha256": "7b43457394e0ac21328d463e8dc4d69c56c456747dcfde385bbb8b42254ae365",
+      "bytes": 27130
     },
     "android/agent/ScheduledScreenRelease.java": {
       "sha256": "b2052c95324c0d47a786aa6527dd78705860faac00ff89d3b7e5ecc50cc6077b",
@@ -429,9 +437,21 @@
       "sha256": "b0efc38970623dd4b9577501ca2dc93c849ea0b5805b1843cb61d958a35b142d",
       "bytes": 2849
     },
+    "android/agent/SpeechSettingsActivity.java": {
+      "sha256": "a3c60ca0ead94138f8e5f1a6e1ff04ecb3deb0e4f744ff1cc674d797804346a5",
+      "bytes": 3636
+    },
+    "android/agent/SpeechWords.java": {
+      "sha256": "673f293d060eb7675a74f3f3f63522e6b61a79f887ee12e4ae1baf0eb7c8b36e",
+      "bytes": 1006
+    },
+    "android/agent/SystemPageHandoff.java": {
+      "sha256": "84221eb902d249303bb6fae95119b2a20da68b43b1bf925389c49d8c213bcdc4",
+      "bytes": 729
+    },
     "android/agent/UiActionReadback.java": {
-      "sha256": "46dd946e72f6296f3033fb97d41ac7a0b3b3156eb6590ec85f91a4ef2b407946",
-      "bytes": 6658
+      "sha256": "2517da60018967e4f62eb3e46dab56f9ddd4cd93020ea95b76c8eaa551dbb611",
+      "bytes": 7000
     },
     "android/agent/UiDisplayGeometry.java": {
       "sha256": "6484f2f777139195d3a6d79c8a249f0bb66f30aa4150d8beff407c59e2bbcbee",
@@ -446,8 +466,8 @@
       "bytes": 455
     },
     "android/agent/UiObservationFrame.java": {
-      "sha256": "3ce57833e619c7a6e29a3a36e295ebd120e1f29e328fc605ceead31b5876dec8",
-      "bytes": 3378
+      "sha256": "b835e2ef73aeb70dafa69513c0d21485dfada2204af5f1780b7ac115df14d2a1",
+      "bytes": 4260
     },
     "android/agent/UiObservationRecovery.java": {
       "sha256": "8acf014a11e796727d0a9b09500bfba4c97847859d849ca4090bc84208a263d7",
@@ -469,13 +489,17 @@
       "sha256": "340aac24f0b28aae88eeb65a9d761a032c3fb9643a3eda0452d95b6fe822c774",
       "bytes": 6337
     },
+    "android/agent/UiSemanticTree.java": {
+      "sha256": "10f2ad201c95a3d6b0332fb0903670a49d2375ac4811f8b36327452bf73af109",
+      "bytes": 12685
+    },
     "android/agent/UiSessionController.java": {
-      "sha256": "07edadb301e3bb42723fb1e35da48923d712d731a1424ec2676fb7d24ab60f88",
-      "bytes": 37076
+      "sha256": "14a9c4475990d0a789120606c86b518e7ed987e3931aac4d21056b5c2e15e42b",
+      "bytes": 43888
     },
     "android/agent/UiSessionManager.java": {
-      "sha256": "05f54aaf1f3a13508f8bd43e6ec37f28e4c7db86075a33f73990ddf03e00af57",
-      "bytes": 22408
+      "sha256": "eef054e3526eb7b61e8d5e6d6d7c5354e60ec4ab0f0ef6829cff3cbf024e78c2",
+      "bytes": 26436
     },
     "android/agent/UiSessionsActivity.java": {
       "sha256": "5569dec54e56bd4702c5691b54b9e59ba11254422e15f938c0288715a6641d95",
@@ -525,9 +549,17 @@
       "sha256": "9b98b7157ee9666fde5d741c5329c1a4131a2a716ba77e600262f36eeeacd143",
       "bytes": 116
     },
+    "android/agent/res/values-b+zh+Hant/assistant_awareness.xml": {
+      "sha256": "ec8cfc25742eecf2263553640c2ac4e94c92378a6424f4031801b3d2ea030968",
+      "bytes": 464
+    },
     "android/agent/res/values-b+zh+Hant/assistant_strings.xml": {
       "sha256": "eec19bd894ac46225a2b540233504473a630f189a4ef07cd03ec9b17a1923298",
       "bytes": 22033
+    },
+    "android/agent/res/values-b+zh+Hant/fast_mode.xml": {
+      "sha256": "755fe4bb1967ae1d23a2f6a479511f09017d3c1caa1107d7cc563328e5a0a62b",
+      "bytes": 794
     },
     "android/agent/res/values-b+zh+Hant/followups.xml": {
       "sha256": "f6f6a8905c98ee8feff2eab369c3c2e7ab8ce721dd321549bd95586b874e9aed",
@@ -569,61 +601,121 @@
       "sha256": "29c5931e316b45ce74cd3065fde017aa82016d314654cfb71b2aa35f97f33e5c",
       "bytes": 2701
     },
+    "android/agent/res/values-b+zh+Hant/speech_settings.xml": {
+      "sha256": "f9ca210c0081ee85178ad364bc4b588e808ff6c9836bff83c6dd54edd4237291",
+      "bytes": 2224
+    },
     "android/agent/res/values-zh-rCN/approval_dialogue.xml": {
       "sha256": "2848d7f133d95046ccb891b416ab7c0314a069791a6718e6a17e61d69dcedfa3",
       "bytes": 570
     },
+    "android/agent/res/values-zh-rCN/assistant_awareness.xml": {
+      "sha256": "a5c28fdf85f920d4e8b23efadd587426bc46dd66b4d76cba3888d75cb647daad",
+      "bytes": 461
+    },
     "android/agent/res/values-zh-rCN/background_tasks.xml": {
-      "sha256": "18b620838f9a302fa5f660f8d0d795d509a2f8f05e587d335d230c5b4f3aa612",
+      "sha256": "108cf401274534e73454a0f45e913a84742c4c82c4edb69bd67fc670d1ef94d8",
       "bytes": 1125
     },
     "android/agent/res/values-zh-rCN/dream_status.xml": {
-      "sha256": "ec796350ffaf11fee0571ed899618e032fc00d01a4497fabb3c0f2c723dae9f4",
-      "bytes": 2955
+      "sha256": "ab1745778c4780bb66bf5cd26a6aab12dcf154c291226b7d65bca0557af6f82e",
+      "bytes": 3043
     },
     "android/agent/res/values-zh-rCN/host_ui.xml": {
       "sha256": "03dc54a4334afe4828c1a3b37663ea929836ebb81ff6b415aed1e9f6ae66e647",
       "bytes": 131
     },
+    "android/agent/res/values-zh-rCN/install_handoff.xml": {
+      "sha256": "c5b9478ea4022b5f6b187048fffdd55b0ed03bf99130a25f747db53c1ae60617",
+      "bytes": 1248
+    },
     "android/agent/res/values-zh-rCN/optional_apps.xml": {
       "sha256": "0f8bd0d91db79ea23a275e20d9183b0fa69bc1c6e2e17b100f216e186f7cc514",
       "bytes": 1403
+    },
+    "android/agent/res/values-zh-rCN/planner_extra.xml": {
+      "sha256": "5ba0dedd96f1290b9ee4bacb78cf8264668cfbd77f43f0b00ac2ad5f5aaa149c",
+      "bytes": 972
+    },
+    "android/agent/res/values-zh-rCN/proactive_followup.xml": {
+      "sha256": "25a6d1bde280cc21273478bc9b508179100b8e53c502462ea0bdc05c9d62c708",
+      "bytes": 1828
     },
     "android/agent/res/values-zh-rCN/schedule_results.xml": {
       "sha256": "069aca3003d73479e0162b9e88dce1c68d477aad28b35aa75ece1b81c6854ca2",
       "bytes": 258
     },
+    "android/agent/res/values-zh-rCN/screen_continuity.xml": {
+      "sha256": "a5738e33b86ad93bdc0d87087d290e84f053c14c780720a71e7ce706656d00cf",
+      "bytes": 849
+    },
+    "android/agent/res/values-zh-rCN/ui_semantic.xml": {
+      "sha256": "437852ca02d5a31426f60bdadb9f35c7d71e5c8c8392c32a701632f22385d582",
+      "bytes": 265
+    },
     "android/agent/res/values-zh-rTW/approval_dialogue.xml": {
       "sha256": "0ede4e4e556dcaa5c87fb502e95b9a93afe94a4f9f6917676bc152ef53e23058",
       "bytes": 576
     },
+    "android/agent/res/values-zh-rTW/assistant_awareness.xml": {
+      "sha256": "ec8cfc25742eecf2263553640c2ac4e94c92378a6424f4031801b3d2ea030968",
+      "bytes": 464
+    },
     "android/agent/res/values-zh-rTW/background_tasks.xml": {
-      "sha256": "054fb018d0675a08abb01c34137bba20b08374042f1b086b89d2ec46ef0cd4ac",
+      "sha256": "f3b9b074e35e1cccde9799d58cc458bd5e043149f8d7caa8b827e03bb81dc1fe",
       "bytes": 1137
     },
     "android/agent/res/values-zh-rTW/dream_status.xml": {
-      "sha256": "fe846fcc94e89875f5bf59f21f4182085c26543fda684cf2e920a249154cc3ab",
-      "bytes": 2973
+      "sha256": "94346ed52f89b29494861556bb4fb495dfacd6603b93f4b862727df4f65d9dd1",
+      "bytes": 3055
     },
     "android/agent/res/values-zh-rTW/host_ui.xml": {
       "sha256": "03dc54a4334afe4828c1a3b37663ea929836ebb81ff6b415aed1e9f6ae66e647",
       "bytes": 131
     },
+    "android/agent/res/values-zh-rTW/install_handoff.xml": {
+      "sha256": "6939c41762436e46ed90aea836be7b8012b2de1d0dbd6338d0ede6683d82a9b0",
+      "bytes": 1296
+    },
     "android/agent/res/values-zh-rTW/optional_apps.xml": {
       "sha256": "0aad0218c34d842ec0dcf6477d7e6663150eed2c26b9facbf100fc20061cbce7",
       "bytes": 1448
+    },
+    "android/agent/res/values-zh-rTW/planner_extra.xml": {
+      "sha256": "6ac3db8d5c8101fe9b6bb79832b9db21dfb6587cc413f4857867750c72407812",
+      "bytes": 981
+    },
+    "android/agent/res/values-zh-rTW/proactive_followup.xml": {
+      "sha256": "e9687f4556db3aa14c2a62adeda092046535149362159f63ff7f13998d9a554f",
+      "bytes": 1828
     },
     "android/agent/res/values-zh-rTW/schedule_results.xml": {
       "sha256": "3ea050fe1598408c380c0aeee9eb5275dbfb92e21534515014edf61a3f43e6ac",
       "bytes": 258
     },
+    "android/agent/res/values-zh-rTW/screen_continuity.xml": {
+      "sha256": "2a31a864e04b9b831ce60fdcd8710b911309e6b2c7bedc39284dcd403c018a7f",
+      "bytes": 852
+    },
+    "android/agent/res/values-zh-rTW/ui_semantic.xml": {
+      "sha256": "41c44c26f861c2e1b714017f277442e9c1093048b82829bbafe17d9beccd1e97",
+      "bytes": 265
+    },
     "android/agent/res/values-zh/app_brand.xml": {
       "sha256": "9b98b7157ee9666fde5d741c5329c1a4131a2a716ba77e600262f36eeeacd143",
       "bytes": 116
     },
+    "android/agent/res/values-zh/assistant_awareness.xml": {
+      "sha256": "a5c28fdf85f920d4e8b23efadd587426bc46dd66b4d76cba3888d75cb647daad",
+      "bytes": 461
+    },
     "android/agent/res/values-zh/assistant_strings.xml": {
       "sha256": "f80273b7372763870e0ac55ed966f80edbe1fae8f6ae73d6c5eab5dccff358c9",
       "bytes": 22033
+    },
+    "android/agent/res/values-zh/fast_mode.xml": {
+      "sha256": "1f4d5fc68100a1c50d8352628f3daa7a21fd10bfb7578b0303cca812849c632c",
+      "bytes": 794
     },
     "android/agent/res/values-zh/followups.xml": {
       "sha256": "56ff9f67c594391cb0fe5fbba9f72d02a9e36f0d6002f8c0f1ec01f9028fea7e",
@@ -665,6 +757,10 @@
       "sha256": "dfb093a4dcb4108217abbaf66a4722a26f8391acf5f564590fe6ba1bd4125fa5",
       "bytes": 2674
     },
+    "android/agent/res/values-zh/speech_settings.xml": {
+      "sha256": "16ba69a23d23c477f76891ea432850cb617b94a29562a116055606f2ccaaf7a5",
+      "bytes": 2221
+    },
     "android/agent/res/values/app_brand.xml": {
       "sha256": "9b98b7157ee9666fde5d741c5329c1a4131a2a716ba77e600262f36eeeacd143",
       "bytes": 116
@@ -673,17 +769,25 @@
       "sha256": "258f4a9eb067948f24f4068689e9646efb36613801b45b3ac7e84fdff602b9d5",
       "bytes": 582
     },
+    "android/agent/res/values/assistant_awareness.xml": {
+      "sha256": "089170099f8003d8cb62d3831e1e05c2f9bcc76d7916c7cee799cacd3c328b36",
+      "bytes": 530
+    },
     "android/agent/res/values/assistant_strings.xml": {
       "sha256": "76b6683838dd9dfdab94f4e51dec021719c53cd7a00294166ab97ddb408277d4",
       "bytes": 22783
     },
     "android/agent/res/values/background_tasks.xml": {
-      "sha256": "aec1a9ed12b061c9497131d5e2c6bb567f90e19f20660ecc9e01ee656e370dd4",
-      "bytes": 1169
+      "sha256": "254be3845b011d1d4f143ba5cb2171eca74a7076e44da8ce46c7490395d4c8e9",
+      "bytes": 1165
     },
     "android/agent/res/values/dream_status.xml": {
-      "sha256": "37b5a234e7b07a06ce8a1aa60dedcfb4fe35ef0cf0d5393f5481431378ead86d",
-      "bytes": 3280
+      "sha256": "1c9c3f72d7ca48a9f789256b9cb333c4fa429e1eaa2fd428555c1f52fa02aa42",
+      "bytes": 3358
+    },
+    "android/agent/res/values/fast_mode.xml": {
+      "sha256": "07b6a6613d563df43751676418793fae3d03f198eef6c228a09d8a6a4eacc993",
+      "bytes": 866
     },
     "android/agent/res/values/followups.xml": {
       "sha256": "4fae4599b50f4fbeda0913291b9f17510cde40e25926bc7e86c5702902845eed",
@@ -701,6 +805,10 @@
       "sha256": "eb3239b6ec6638e23eeb711d9c1342aa912e865d9a50f01a032d21b03263be81",
       "bytes": 131
     },
+    "android/agent/res/values/install_handoff.xml": {
+      "sha256": "18f53cb7e702aeec67b3d4a2306dc153266f1f61dc39ffecc37f6ecfd30fbd58",
+      "bytes": 1356
+    },
     "android/agent/res/values/model_management.xml": {
       "sha256": "6d29841a6cc6a726bfa9f13e34f5c277ff6b85d53ab4a0410f348cb3678dc052",
       "bytes": 2455
@@ -717,6 +825,14 @@
       "sha256": "f2d4aa2ecbd478405be9f095ccbff78f2d48a0c1b4457f1c62c06031c843acf8",
       "bytes": 1513
     },
+    "android/agent/res/values/planner_extra.xml": {
+      "sha256": "aa50be0aefff0c371ba73c35699d50d21100a6d1291f5ad0e01501ca60ad3caa",
+      "bytes": 1141
+    },
+    "android/agent/res/values/proactive_followup.xml": {
+      "sha256": "a9ee0a100858a71ae2fc91ecd1aeddc00e7b2ced83cff23a5c365b8197661bad",
+      "bytes": 1858
+    },
     "android/agent/res/values/release_accounts.xml": {
       "sha256": "62966feb0e9cd954f85029180896f814daada47a687ead943baadcc66776b945",
       "bytes": 5869
@@ -729,6 +845,10 @@
       "sha256": "80b67028ff373f2315d27359eced2b67cd33e3cfde4077fd207e1160bcf3a5e6",
       "bytes": 263
     },
+    "android/agent/res/values/screen_continuity.xml": {
+      "sha256": "ee394bbbaa202263d937f6dfbbf7c22525f61e7663042e70f1797122cc8020c8",
+      "bytes": 937
+    },
     "android/agent/res/values/session_status.xml": {
       "sha256": "e2afc7c576e54f8b573f3585c418a6eb9606118ff053f96b57d4e669aa39f531",
       "bytes": 523
@@ -737,9 +857,17 @@
       "sha256": "32543e049209aa1e0a8f4fb1756d216a01b15f0347ab941a18d548ee927c0289",
       "bytes": 2711
     },
+    "android/agent/res/values/speech_settings.xml": {
+      "sha256": "bdab474e12abc0ff0398b860462bd1f41dc878cecfca5fe7f3c86f3f5dca70e1",
+      "bytes": 2418
+    },
     "android/agent/res/values/styles.xml": {
       "sha256": "874fb4d4bd8f32179b6a8a064ed1b83a628dff0285832a39c1e23f3a9a3b162e",
       "bytes": 424
+    },
+    "android/agent/res/values/ui_semantic.xml": {
+      "sha256": "7858a9d7cc8f59a22e843421fa1652d59fc746e42983b395a256d79509d3ccab",
+      "bytes": 279
     },
     "android/agent/res/xml/foreground_ui_service.xml": {
       "sha256": "e5f3eb6fe53cd549c8130c9d37e4151cf780f71c99de389ddf1e487695758a25",
@@ -758,8 +886,8 @@
       "bytes": 605
     },
     "android/automation/Android.bp": {
-      "sha256": "3f8d1e9304902ba98a8026690643386680c103634e153febfb8d11371940f645",
-      "bytes": 425
+      "sha256": "a33312cbd3446d57c21dd11d4df1b88e93e269f433708d64b7aacff1c4d61562",
+      "bytes": 478
     },
     "android/automation/AndroidManifest.xml": {
       "sha256": "ddd76834846903fbc88ad87490dc91682af3f6aeeb9a8bfdc4095ddb1cf839bd",
@@ -777,6 +905,14 @@
       "sha256": "7cfe38223b43e157411846d987eb459794e62c2c8fa9028a3a336773d7f9c511",
       "bytes": 2649
     },
+    "android/automation/res/values-zh-rCN/proactive_followup.xml": {
+      "sha256": "962ae2ba34eff115dbb49162dd36ebcdb02e551333bf4a037dc50401da65c30b",
+      "bytes": 3175
+    },
+    "android/automation/res/values-zh-rCN/screen_continuity.xml": {
+      "sha256": "c50595f221bb0856bca7b6f3d34fae2c291481e170e3298b43f4a71ed95bdfbd",
+      "bytes": 1222
+    },
     "android/automation/res/values-zh-rTW/automation.xml": {
       "sha256": "3bd7ae4312cf8951fd5f1130690e7a1a9c024ef24306ad75f244506633091400",
       "bytes": 518
@@ -784,6 +920,14 @@
     "android/automation/res/values-zh-rTW/background_tasks.xml": {
       "sha256": "31f9ce5dace706fb14741a261cefb64b6e4781b037cc8224e488b87cb78a085e",
       "bytes": 2673
+    },
+    "android/automation/res/values-zh-rTW/proactive_followup.xml": {
+      "sha256": "bb089cb6d9b5b565d07e860a683e34cd2f2bc68127405fd0b59043c93542d5cd",
+      "bytes": 3187
+    },
+    "android/automation/res/values-zh-rTW/screen_continuity.xml": {
+      "sha256": "348cb4dcb228e49eba84455f79e5da1d30f012708a8f69688c0c8acc562c7053",
+      "bytes": 1228
     },
     "android/automation/res/values/automation.xml": {
       "sha256": "65ee309dd203ef7a9337eaac93c6d3046cc206e6b00627e9e40315fa274095a3",
@@ -793,9 +937,17 @@
       "sha256": "69cf938fef10bde19406eacb52e03f36c71addc869fdfbf33de8f86e7f8bea77",
       "bytes": 2680
     },
+    "android/automation/res/values/proactive_followup.xml": {
+      "sha256": "e6cf4ce7e5424a08184d8f9839713108c3aa014cb7d0c7b86d64556118a25f97",
+      "bytes": 3332
+    },
+    "android/automation/res/values/screen_continuity.xml": {
+      "sha256": "080d1b4f6c63d43143309954c0fdfe8cbf3f8d891db4375d804208c7e3b4ae3a",
+      "bytes": 1308
+    },
     "android/automation/src/os/aios/automation/AssistantRulePanel.java": {
-      "sha256": "b0f05c8c51187cb91ef4529e453592ea4df9c540ca52e77acfcc4a5adfbb0623",
-      "bytes": 21047
+      "sha256": "f40bcc82af9ddf29c2efcf2c532688adbc327133f47f7bdc96e584496a908a97",
+      "bytes": 23407
     },
     "android/automation/src/os/aios/automation/AutomationPanel.java": {
       "sha256": "515d86e3048168b74629f6b7cdfda8afa60d2a7770e38d46d326f53298104af9",
@@ -808,6 +960,10 @@
     "android/automation/src/os/aios/automation/AutomationService.java": {
       "sha256": "74bb898faa7b24d215f761e90968b1a3253c4dea27a5d398e77bbedaa01cb1bd",
       "bytes": 1116
+    },
+    "android/automation/src/os/aios/automation/FollowupPanel.java": {
+      "sha256": "1479daa3c9916f4f87227ea9c45b41e239c28e36db3ee025cdd75db582bd9d84",
+      "bytes": 8562
     },
     "android/browser-bridge/Android.bp": {
       "sha256": "01a4683488424d174210de0af69dd4cef38bf981c92973144f31c40be49bd54f",
@@ -846,8 +1002,8 @@
       "bytes": 5228
     },
     "android/codex-runtime/Android.bp": {
-      "sha256": "4f633853551d2cbf423b50d066e41ad75fc2adfd1651ec83aab166c100489a40",
-      "bytes": 1703
+      "sha256": "0f989c2a15220742adfaf8645cad9924f34bd9e4ecc5f9a93c50ea2bcff79009",
+      "bytes": 2141
     },
     "android/codex-runtime/AndroidManifest.xml": {
       "sha256": "684720c6837491a1686c69f9a6bf1f0bf5fb1898423bae6e7563a7944f0b0036",
@@ -857,17 +1013,33 @@
       "sha256": "ad4cc6a1a42c491e614544690ff750e916d8024f13aa87ddc48bf0466c68cada",
       "bytes": 2555
     },
+    "android/codex-runtime/AssistantAwareness.java": {
+      "sha256": "5a1bfb8e3be5a27825092f233a82223604a1465057cbc690927b5058990db663",
+      "bytes": 8931
+    },
     "android/codex-runtime/BuildFlags.java": {
       "sha256": "b1f43052779d4cc57b16b3be0fe6b75db242cb45f608c9ba17d5b535e482263f",
       "bytes": 84
     },
+    "android/codex-runtime/CliCredentialBridge.java": {
+      "sha256": "b55647a34d216b26f0b41f57bbf65ce384133850fd06fc3aee89fd07542cb8a9",
+      "bytes": 3662
+    },
+    "android/codex-runtime/CliCredentialStore.java": {
+      "sha256": "96ca9aba9f6f1525391b5d42d9e34cfadeea92b646ff9607b038ef922b06ce25",
+      "bytes": 5710
+    },
     "android/codex-runtime/CliPackages.java": {
-      "sha256": "882403a96e55704875b8b0a051f312fe4d5dac75c5ea605f2918576d421a56e0",
-      "bytes": 16517
+      "sha256": "683106b8cfdd7175b0ab911d1b267c048e96650080fe91c504caff2e981e8489",
+      "bytes": 17365
+    },
+    "android/codex-runtime/CloudTranscription.java": {
+      "sha256": "28bf499aae18e78e320fa3b216dcf69f3d93e0eb7a0d6c809958fdf24a005e68",
+      "bytes": 5465
     },
     "android/codex-runtime/CodexProcess.java": {
-      "sha256": "bf67e76e126f6149bf254834bdaac76d6accf2f33ab7ab7e84f7252c6845d533",
-      "bytes": 36540
+      "sha256": "dea15f4a4862312df199efd210830924be4904e3cd47ec7e9fd636d07a753cae",
+      "bytes": 37317
     },
     "android/codex-runtime/CommunicationLanguage.java": {
       "sha256": "382e3e5c1f73a118379700ac8d261ad78b73a41fe2563f3a34ef9543cab84f16",
@@ -890,8 +1062,8 @@
       "bytes": 5946
     },
     "android/codex-runtime/PhoneMcp.java": {
-      "sha256": "4cb87ddba9f5b6713e26d31f24d4e315f201727888eff65cceaf8684b2c1178d",
-      "bytes": 10330
+      "sha256": "f68f8f5650629d16d85d0950b729ab81c3a8820ae1a7356c2b4ac8f6b565a5f3",
+      "bytes": 11079
     },
     "android/codex-runtime/PresentationPolicy.java": {
       "sha256": "48a4131821fcd174f5a00621d7bed9afdb204a95b0763ae8e9c244a2ee7f44f3",
@@ -906,8 +1078,8 @@
       "bytes": 20370
     },
     "android/codex-runtime/ProviderStore.java": {
-      "sha256": "9ed965225a71e18219cd55d24aaceab9f1baec7968ace9909ff4ddff111ce5d9",
-      "bytes": 8479
+      "sha256": "81c8b47db5c7d57389ce5e515e71cc353a6e70db67583cdbd74207124cc07af1",
+      "bytes": 9166
     },
     "android/codex-runtime/RuntimeActivity.java": {
       "sha256": "22abb7b7ff4318bdad86fff79564d9b57b6d49d87e4063133546b30763ab57cb",
@@ -926,8 +1098,12 @@
       "bytes": 3963
     },
     "android/codex-runtime/RuntimeService.java": {
-      "sha256": "f3e9e74bcdb832c6acaac519a66f0b47404b41f566fbab9139bfd78b71512fa7",
-      "bytes": 32937
+      "sha256": "bb6b277469edda3029dec8cd9ce25c1950f98c1dc16a7447b37792e5c4b9dc48",
+      "bytes": 34924
+    },
+    "android/codex-runtime/SpeechWav.java": {
+      "sha256": "98f4b0eea74ed1e0b7a356020ca8e672690dbdbbea1f849e5cd6578c4c48ebad",
+      "bytes": 687
     },
     "android/codex-runtime/StatelessTextInference.java": {
       "sha256": "5833ce048ed6545d8f4f0cb507b8be4779cfdffdb66b9fdbbf044ff1b32934c9",
@@ -938,16 +1114,28 @@
       "bytes": 3657
     },
     "android/codex-runtime/TurnMemoryContext.java": {
-      "sha256": "17f088bf33a4242555c3327b72fa7537a46c9d9dc1de8eea83dc705772cfb221",
-      "bytes": 2858
+      "sha256": "ce03620837bf0764c1a45a68571782f16212fc473c359b7b7a8c40695e273a0d",
+      "bytes": 3031
+    },
+    "android/codex-runtime/assets/LARK_CLI_LICENSE.txt": {
+      "sha256": "c969fc7e3af68e6bf40b0d8dd9c3dcc377eb685a2139535b203b39fdcad739ee",
+      "bytes": 1084
     },
     "android/codex-runtime/assets/cli-runtime/NOTICE": {
       "sha256": "e86198e9aad3868ad881123eb9b4ca5e34455be421db95f94128dfcc131a4247",
       "bytes": 145671
     },
+    "android/codex-runtime/assets/cli-runtime/credentials-preload.cjs": {
+      "sha256": "b5a16cb43427cf8e39883cf081214adf66a6a7cb7334ef78fa1c8c07004e25c7",
+      "bytes": 2780
+    },
     "android/codex-runtime/assets/cli-runtime/dispatch.cjs": {
-      "sha256": "4b7d927916a642be55d7c7eeefdf4bdcf18978fd1819f0a2d9ffd6edf8769458",
-      "bytes": 987
+      "sha256": "6f3e43f815fa1a25c646937284b7559f41aca7a61cb767d029d27e2010f19f12",
+      "bytes": 1151
+    },
+    "android/codex-runtime/assets/cli-runtime/keytar.cjs": {
+      "sha256": "8ef9dfb9d0a84b82f6a4e3693c6e974b62558697c38dfcfc8307b8f612a77f82",
+      "bytes": 4266
     },
     "android/codex-runtime/cli-launcher.c": {
       "sha256": "6bebb9e587d6c726e0fec2bd1f2ff90f2c6d826e11d58fa1edfc391ea39c2245",
@@ -957,9 +1145,17 @@
       "sha256": "e86198e9aad3868ad881123eb9b4ca5e34455be421db95f94128dfcc131a4247",
       "bytes": 145671
     },
+    "android/codex-runtime/res/values-b+zh+Hant/cli_credentials.xml": {
+      "sha256": "d30d53157967544dd7bd4d1bdd5450182c27da5e3b7f747c0dbf13f8141eb61f",
+      "bytes": 185
+    },
     "android/codex-runtime/res/values-b+zh+Hant/extensions.xml": {
       "sha256": "be7d1bea7c0421d3b7a255deeb720855174f52050474fe72298f4fa9f6f2597a",
       "bytes": 2167
+    },
+    "android/codex-runtime/res/values-b+zh+Hant/fast_mode.xml": {
+      "sha256": "6e1bb05da9f3aa858d56d7d554174b13b499c58b8d45ed32e47f3d35b88f6cfe",
+      "bytes": 555
     },
     "android/codex-runtime/res/values-b+zh+Hant/openai_api.xml": {
       "sha256": "228c141c136a4ec0dd2db7a50f862e1bd5afc3663026f0cee6d83aef2604b294",
@@ -969,9 +1165,17 @@
       "sha256": "5e8af34c43265a34c8e68c189c22025ccbec05e508be03ea32b80b88ed7356a8",
       "bytes": 2046
     },
+    "android/codex-runtime/res/values-zh/cli_credentials.xml": {
+      "sha256": "89059f3a093c0a8e905246c05eaa269c4812d983400fd392adf79e9d3270ebec",
+      "bytes": 182
+    },
     "android/codex-runtime/res/values-zh/extensions.xml": {
       "sha256": "48c7ab3e28117d06484910333f25cacc844979bbea6555305f58ee8003f9a703",
       "bytes": 2158
+    },
+    "android/codex-runtime/res/values-zh/fast_mode.xml": {
+      "sha256": "e52b6177012297c515a79fc0bf2c6a94fc0f8a039d8df6bc67d9df3f659ac434",
+      "bytes": 555
     },
     "android/codex-runtime/res/values-zh/openai_api.xml": {
       "sha256": "433b074d71d015c1a44bffbbd5a86dfc7fc82c5519639b74d02a6279e9e468de",
@@ -981,9 +1185,17 @@
       "sha256": "28766646497f907aee90632e7c1762cb35f1096ca096287f60e871144e10d81d",
       "bytes": 2046
     },
+    "android/codex-runtime/res/values/cli_credentials.xml": {
+      "sha256": "73896eccbe1a1c3b62bc9de27aaca832f0dbf9b980cb01180cf680f6745b9e31",
+      "bytes": 212
+    },
     "android/codex-runtime/res/values/extensions.xml": {
       "sha256": "01c86c92967580f5459ec70760830bc1e12dfea03d7fa33366077f3ad6c92824",
       "bytes": 2066
+    },
+    "android/codex-runtime/res/values/fast_mode.xml": {
+      "sha256": "653a4c5b886f1856b67f37a262cde4e91d78498a82d4c10f0a235553043b0b64",
+      "bytes": 628
     },
     "android/codex-runtime/res/values/openai_api.xml": {
       "sha256": "61681e827c5970b7e8b0b5d02623c014f6acc4675a78d8629682bb228e3ed077",
@@ -994,8 +1206,8 @@
       "bytes": 2139
     },
     "android/codex-runtime/workspace/AGENTS.md": {
-      "sha256": "d1bb28357000a9f7f4826a7e69fb00b051ad19285b0b66debf0acf1e47a6ffe7",
-      "bytes": 7649
+      "sha256": "1cfcdb614e7ff984ea03c5314eb7df400b654bbbe05930b7ce35b988bd56455a",
+      "bytes": 11532
     },
     "android/codex-runtime/workspace/automation-module/skills/aios-scheduler/SKILL.md": {
       "sha256": "f4690834f357f19844023d34286dfba2c94318f93884c2d4b929b4a758f260a1",
@@ -1014,12 +1226,12 @@
       "bytes": 205
     },
     "android/codex-runtime/workspace/dreaming-module/skills/aios-dreaming/SKILL.md": {
-      "sha256": "0cc5f436dbc5a5f46a12b2f4f85d9c559490fd7ef76c89b69181dddb9f661005",
-      "bytes": 3744
+      "sha256": "768fa00ebd997593c6639b5f603385693a12dd93ec45c5848ae83982f28d7735",
+      "bytes": 3975
     },
     "android/codex-runtime/workspace/dreaming-module/skills/aios-dreaming/references/save-contract.md": {
-      "sha256": "ce4d2e08090f1e2ce005a8b38a5375de035c14727e21ec804241b3ec48eeead9",
-      "bytes": 2885
+      "sha256": "aa8ef83e3e2c57fc686f9e49f8f2858f6b8347d4d982181db62c471444205882",
+      "bytes": 3193
     },
     "android/codex-runtime/workspace/miniapp-module/skills/aios-miniapp-development/SKILL.md": {
       "sha256": "0cee88c2069a671d4fcae23d19f6c5af01f296bde059aab18ace046d58483e22",
@@ -1030,28 +1242,36 @@
       "bytes": 223
     },
     "android/codex-runtime/workspace/skills/domain/aios-miniapp-development/SKILL.md": {
-      "sha256": "d6a8435a7bc0fafb5e6d2b5279b4a659c9c058ca6d81d5650be7e6a01d5ebff4",
-      "bytes": 2409
+      "sha256": "db6f90dea58abd8e91a9d098e4e575f0f2a646652d0c852e7a02a3de4707c9e1",
+      "bytes": 3079
+    },
+    "android/codex-runtime/workspace/skills/domain/aios-miniapp-development/references/data-access.md": {
+      "sha256": "2e9169832b4295ee877fbeabdb6cfca433861e916239bc9a2945c29e1dda6e01",
+      "bytes": 4156
     },
     "android/codex-runtime/workspace/skills/domain/aios-miniapp-development/references/platform.md": {
-      "sha256": "b3ed0acdb82d4cd875ae6441489aa7c27d95034193428129706748a8bc8f741a",
-      "bytes": 6241
+      "sha256": "f74dd339c67f50125e301f8b156989a24452bceefee26df966505d5fd11df63c",
+      "bytes": 6498
     },
     "android/codex-runtime/workspace/skills/domain/aios-skill-learning/SKILL.md": {
       "sha256": "758ce370301ddab9b3813267dccd4b1213f5a502187cc996bfcba178b4a620fa",
       "bytes": 3456
     },
     "android/codex-runtime/workspace/skills/domain/aios-skill-learning/references/maintenance.md": {
-      "sha256": "5c89115e6501ac40fbdb356034505d0aab97a051c8f412dbd07e58fb58f67c99",
-      "bytes": 1666
+      "sha256": "4d863bbfd2089a5a0ab91d4aede991455d1ec8b263bbd4b08a016ccba811f7f7",
+      "bytes": 1708
     },
     "android/codex-runtime/workspace/skills/interfaces/aios-documents/SKILL.md": {
       "sha256": "ba69aefc04a211b673aa4315ab3223f51427b78d094444e6e7ecb60e5c82c057",
       "bytes": 6550
     },
+    "android/codex-runtime/workspace/skills/interfaces/aios-miniapp-data/SKILL.md": {
+      "sha256": "fb51fb0bce6c347ecf474002b022e505c7d608c4c94a9001469e0d6327a1443a",
+      "bytes": 3084
+    },
     "android/codex-runtime/workspace/skills/interfaces/aios-scheduler/SKILL.md": {
-      "sha256": "adcfc8d5bc8855fbfdfac6a278c677f1150dd6a0d3eb334bd0bc2c0c39558c0d",
-      "bytes": 5325
+      "sha256": "4502fb97160fd3894d19d1e88ec3b5fc84678669300000519093564f9cf3fd65",
+      "bytes": 14626
     },
     "android/codex-runtime/workspace/skills/interfaces/aios-scheduler/references/api.md": {
       "sha256": "79640d494586630a877acaa50cf53f43a723d005328bc9fa6b212f52d3dff1b8",
@@ -1114,12 +1334,16 @@
       "bytes": 3777
     },
     "android/codex-runtime/workspace/skills/interfaces/aios-workspace/SKILL.md": {
-      "sha256": "320859d4247109dd83b96f8ddcf565350d113fac6dc6ac46019fb05c3a621af9",
-      "bytes": 1875
+      "sha256": "f8b6ad4000595d0d7803e5442fca312b842750a8775a628b1a69be0a01eb47f3",
+      "bytes": 2101
     },
     "android/codex-runtime/workspace/skills/interfaces/aios-workspace/references/memory.md": {
-      "sha256": "74c8df713fe90818e77bd7df77b3f68e396d658bab571aad4b126188134e83d7",
-      "bytes": 3939
+      "sha256": "6d368abb0e2627c9d12179cd4a0e5c1af66f6424983be081e7d891364cacadd0",
+      "bytes": 4621
+    },
+    "android/codex-runtime/workspace/skills/interfaces/aios-workspace/references/planner.md": {
+      "sha256": "e54791407bf6c19a75792a2b6c9074bed486ba8b656c6e0c32919ce6969f0e2e",
+      "bytes": 6902
     },
     "android/codex-runtime/workspace/skills/interfaces/aios-workspace/references/sessions.md": {
       "sha256": "2d55e9826da2c46e7e66350d2d7143d2a030fcb789c7bab8cb6b73480078b41d",
@@ -1142,24 +1366,24 @@
       "bytes": 3654
     },
     "android/codex-runtime/workspace/skills/ui/aios-ui/SKILL.md": {
-      "sha256": "9dded5afffa4a2f9bbf4417afd921274440f967673a412740e73be756968f6de",
-      "bytes": 2059
+      "sha256": "4869f0e94622fff1f1962b2549a27c231d16b7b69a7e8f7effd950a4a94cd1ea",
+      "bytes": 2920
     },
     "android/codex-runtime/workspace/skills/ui/aios-ui/references/input.md": {
-      "sha256": "6d72e33b0a4b178a24942bd833f66619b94c935cd40dbe9b8bb9c031ed18ff9b",
-      "bytes": 3031
+      "sha256": "7d0ae9571faadc1e8f5395c4a4b135b930ae9116a887ece6c656cd0857ea2fbd",
+      "bytes": 5399
     },
     "android/codex-runtime/workspace/skills/ui/aios-ui/references/intervention.md": {
       "sha256": "afe3aa7151c043b21bef660207aa815cd2497546162bbdbf21cd534be4d400c2",
       "bytes": 1486
     },
     "android/codex-runtime/workspace/skills/ui/aios-ui/references/recovery.md": {
-      "sha256": "2be821205cd2c8e32e3b9ba1fc169ae2b53c4765a0b3aaf73d9af502faf24eff",
-      "bytes": 4824
+      "sha256": "1b81a8324c87060a47eae773873fde3cb3b4a181042d13deae4d6aa371c9a532",
+      "bytes": 5167
     },
     "android/codex-runtime/workspace/skills/ui/aios-ui/references/sessions.md": {
-      "sha256": "7ff6fa2fd7afc3b07e1af4b815211084e2a913dfa3164bb0095434082b420ae4",
-      "bytes": 3855
+      "sha256": "06ffe26476469e94247e701859f9a909e58ce4ffa2e4b9556202102d5cbd6d9f",
+      "bytes": 5078
     },
     "android/codex-runtime/workspace/system-module/skills/aios-system/SKILL.md": {
       "sha256": "21265b4a2f5051b9681942e658e4c7de7bb6fd94363d89ea5d9a2a4a97cb2549",
@@ -1414,8 +1638,8 @@
       "bytes": 2266
     },
     "android/core-runtime/src/os/aios/runtime/DeviceSearchClient.java": {
-      "sha256": "8d110044719b859d98f4396af74233d0515606563bfe5398ce501b1c354fcfc5",
-      "bytes": 2788
+      "sha256": "44686e9b04f217c5116576121c1ff65eaab425c0d96e01149ad5562dd6e6c29e",
+      "bytes": 2866
     },
     "android/core-runtime/src/os/aios/runtime/DocumentContract.java": {
       "sha256": "c9e5e0ff9fc2a1429e31dd1fe6844b98d34a4815075fd81a299fe0c81bf7afc0",
@@ -1481,6 +1705,62 @@
       "sha256": "f1b97f449f3071a8bbef6259f355393261b1e632e86d1663cabcd8fefd36b1fc",
       "bytes": 156
     },
+    "android/core-services/res/values-b+zh+Hant/automatic_memory.xml": {
+      "sha256": "503c69d7602584ea4c3be91da0324709d3e3bef44a1a80c0e5efb3cc598d0f4d",
+      "bytes": 256
+    },
+    "android/core-services/res/values-zh-rCN/automatic_memory.xml": {
+      "sha256": "7271bf436c2605fccb60f1b2cd7c2d1af18dbc62bb4725d90cce894733368b08",
+      "bytes": 256
+    },
+    "android/core-services/res/values-zh-rCN/planner.xml": {
+      "sha256": "5f895ccbd20692fa6cb48828330084c8623522a205f9e3e54730d1a401ff2b99",
+      "bytes": 390
+    },
+    "android/core-services/res/values-zh-rCN/proactive_followup.xml": {
+      "sha256": "e68426c1667c92fa1dc765e9ae641620168239d92f5fec26579884d9c13e036f",
+      "bytes": 316
+    },
+    "android/core-services/res/values-zh-rCN/screen_continuity.xml": {
+      "sha256": "09fc20f39329b2e6f435b9ff9e4e943865923f1e6912006d51071cbc76c771f1",
+      "bytes": 1486
+    },
+    "android/core-services/res/values-zh-rTW/automatic_memory.xml": {
+      "sha256": "503c69d7602584ea4c3be91da0324709d3e3bef44a1a80c0e5efb3cc598d0f4d",
+      "bytes": 256
+    },
+    "android/core-services/res/values-zh-rTW/planner.xml": {
+      "sha256": "dfbd657843a5a9599d1d02556ba3c3cf0afae665824846df4c0c440ee05d410c",
+      "bytes": 396
+    },
+    "android/core-services/res/values-zh-rTW/proactive_followup.xml": {
+      "sha256": "18a889997fe22efdf0058df59074574edb2784860563952cec1de5d4633ca11f",
+      "bytes": 322
+    },
+    "android/core-services/res/values-zh-rTW/screen_continuity.xml": {
+      "sha256": "4e3d6f81fc15f8fd8be82766a403e09483c8565ddb464d91d2f9d5471cb5cb83",
+      "bytes": 1492
+    },
+    "android/core-services/res/values-zh/automatic_memory.xml": {
+      "sha256": "7271bf436c2605fccb60f1b2cd7c2d1af18dbc62bb4725d90cce894733368b08",
+      "bytes": 256
+    },
+    "android/core-services/res/values/automatic_memory.xml": {
+      "sha256": "f76c49e06f8968fb4d1f1775d3f573ee3004245ddc6bdae936d5db744c70e628",
+      "bytes": 274
+    },
+    "android/core-services/res/values/planner.xml": {
+      "sha256": "32bad5b97a64ead6b0e9b330f3352242e861edd25e0a65c776b016b5bb767323",
+      "bytes": 416
+    },
+    "android/core-services/res/values/proactive_followup.xml": {
+      "sha256": "f47bfd42c23b2640d415c7d6371c187717b5be2b97e306e5bc591ce019cbe57c",
+      "bytes": 340
+    },
+    "android/core-services/res/values/screen_continuity.xml": {
+      "sha256": "6c06f5cc9538c42e9c984d6915b56c536a19ac173cd887ec41b29b22c664aa61",
+      "bytes": 1652
+    },
     "android/core-services/res/xml/local_inference_network.xml": {
       "sha256": "63fa96ddb0985fce842d9356391f77a440e860d9ac6c7ae5186dccbb40df312c",
       "bytes": 193
@@ -1521,25 +1801,29 @@
       "sha256": "0f933c044ae1790236d245f6e5ea2837135e695dd66e2648d061188cfe4c2585",
       "bytes": 501
     },
+    "android/core-services/src/os/aios/core/automation/AssistantDecision.java": {
+      "sha256": "1cda5bee47188867bdb180cc734f6b8365a4585f5d894bec64f80241853fcf0f",
+      "bytes": 7810
+    },
     "android/core-services/src/os/aios/core/automation/AssistantScheduleWorker.java": {
       "sha256": "53ecb53e5ab04a3cd280d415ccaefbb09e1ce0901f7b13dbaef2367e321126c3",
       "bytes": 358
     },
     "android/core-services/src/os/aios/core/automation/AssistantScheduler.java": {
-      "sha256": "efd0ccca00e9f451c8c0868f4ab705cb4f48bcc5ce3cb44b423876969282e247",
-      "bytes": 38009
+      "sha256": "f5d6ddaf283fc51a147eb52aa10543851c2e1e56218d45a4d552b7bc7a35b3f8",
+      "bytes": 43652
     },
     "android/core-services/src/os/aios/core/automation/AutomationReceiver.java": {
       "sha256": "b63bdafdc02f9a76278a096ff572727ad30138f873bcd95262fb8d6facf2d778",
       "bytes": 226
     },
     "android/core-services/src/os/aios/core/automation/AutomationService.java": {
-      "sha256": "c5bde1fb7aba1ae0574e20ade33cf9d940d759cbdfaa43d7631d30f1dc2142e1",
-      "bytes": 19059
+      "sha256": "8d24f9b1bbd75970f5f2d705d10110368d207cc989347cd7478ceef99888726e",
+      "bytes": 20217
     },
     "android/core-services/src/os/aios/core/automation/AutomationStore.java": {
-      "sha256": "b7b0ad8f1b0fd6189e4c3ff26eae1a358f73b17a016a10c8617f16998ea18bb4",
-      "bytes": 6504
+      "sha256": "52a504437a3bd1488b4a32f580f308af9ef7ffb70ec410d850983a758b969b5e",
+      "bytes": 6589
     },
     "android/core-services/src/os/aios/core/automation/AutomationWorker.java": {
       "sha256": "b9a83f6bb0a3d4a700538066aa69b392a1d3e40fc0ce20a054a261abf3bdd0fa",
@@ -1569,9 +1853,17 @@
       "sha256": "78832dbd09497c16c8d6a7d11595521390e928b0698d126bab71822eeebfa6f3",
       "bytes": 2662
     },
+    "android/core-services/src/os/aios/core/automation/ProactiveFollowups.java": {
+      "sha256": "bde57b73f18d08f54a637ed599ce5080fb79c7a5e2cabcb6028b58b37befaad5",
+      "bytes": 25083
+    },
     "android/core-services/src/os/aios/core/automation/Schedule.java": {
       "sha256": "d6eeb79a8f80ae36fcc90641f55690dcc28aeeacc439569982aea94cb2336289",
       "bytes": 3090
+    },
+    "android/core-services/src/os/aios/core/automation/ScreenContinuity.java": {
+      "sha256": "38a6f3e31520aba7dfc48faf46ecb8ecb6f3c703fbb71f52502f71e9545c8348",
+      "bytes": 19824
     },
     "android/core-services/src/os/aios/core/automation/ScriptRuntime.java": {
       "sha256": "509c85083294b53cdccf7dde0cac3fcccf7f5b2bb3be226d967b89df82ae3407",
@@ -1701,6 +1993,14 @@
       "sha256": "0678d57345c2efc1b5ae81ec01bee2db7620ee00e4f50d9f4220168fc294efb3",
       "bytes": 3376
     },
+    "android/core-services/src/os/aios/core/workspace/PlannerCalendar.java": {
+      "sha256": "a6d6216596d3acd95fce971ba9ffbcd3ecec60ef4cab54ee9e4a29bfcb6d2bea",
+      "bytes": 18048
+    },
+    "android/core-services/src/os/aios/core/workspace/PlannerExecutionProjection.java": {
+      "sha256": "9e006ec90eedc41d242cbf48703348c487cb49f5b554d28a6bc74720b3b7dae9",
+      "bytes": 1341
+    },
     "android/core-services/src/os/aios/core/workspace/SkillFileStore.java": {
       "sha256": "e3879750d5bf20484bf717b87e242c73bb92b3c9998c5c042c02c28f848b4bab",
       "bytes": 14689
@@ -1714,20 +2014,24 @@
       "bytes": 1967
     },
     "android/core-services/src/os/aios/core/workspace/WorkspaceDream.java": {
-      "sha256": "2a67590d56e8fed6d47d9f4d12712a9de9ec541543f78181aeb69aaaea819e96",
-      "bytes": 25330
+      "sha256": "849234ca00d3f5a5e87b3cd34955fda66cfd952812b7dd8953cc971ed650f2c6",
+      "bytes": 26564
     },
     "android/core-services/src/os/aios/core/workspace/WorkspaceMemory.java": {
-      "sha256": "6f40cb36e8b3cd42a106070281c82b4040dbb306a3d86b5e7b1473f2b198b722",
-      "bytes": 33309
+      "sha256": "c63e21cc854e1731c202df2c87b060d392bb3f2742fbb59d97bb9c1fcdad59d8",
+      "bytes": 40069
+    },
+    "android/core-services/src/os/aios/core/workspace/WorkspacePlanner.java": {
+      "sha256": "21778f6d8d07ba9e407890b145c9cb235ace06e097af5b24829c1ed3d558ddba",
+      "bytes": 23672
     },
     "android/core-services/src/os/aios/core/workspace/WorkspaceSkills.java": {
       "sha256": "a9afeefe9041e25eef106accc096048b475509d8ddad66fe427d6549cbd9080f",
       "bytes": 22282
     },
     "android/core-services/src/os/aios/core/workspace/WorkspaceStore.java": {
-      "sha256": "df2c80957487c044c1490ae3194004392f6b8bf020bf4ae16657ca0617164ae9",
-      "bytes": 30711
+      "sha256": "d32dd60feb660adc3cfeeebb08eed064b1f8833e506fad7ee701706b71fb73d6",
+      "bytes": 36898
     },
     "android/core-services/src/os/aios/core/workspace/WorkspaceSync.java": {
       "sha256": "68c993dee8ad25d292c6115a2b30ce8deb758384004f77c93c9c6e806289bc21",
@@ -1914,8 +2218,8 @@
       "bytes": 264
     },
     "android/device-common/src/os/aios/agent/CalendarServices.java": {
-      "sha256": "094f37cd0a30682c32d3a501f86f85ca8c01f4148ff996e59c51371e90c32a7e",
-      "bytes": 10210
+      "sha256": "2211ba2ef4510019f4e3cc96eb97ed3a16843564609360617e4de51a1d6e5fa5",
+      "bytes": 11101
     },
     "android/device-common/src/os/aios/agent/ContactServices.java": {
       "sha256": "f3c0091a4e945571f0379adcfc92590f2d2ebc1633ec3a7a7df0f0426436ff3b",
@@ -2130,8 +2434,8 @@
       "bytes": 1650
     },
     "android/host-apk/src/os/aios/agent/ApkHomeActivity.java": {
-      "sha256": "7edfdcf7748c18c47aec5760a103a5712ded589da684ede3ef5fb92cb24c313b",
-      "bytes": 23307
+      "sha256": "6d1137802077791028e470df734505af33fc2109dbaceff659f78b8cc094ff66",
+      "bytes": 23378
     },
     "android/host-apk/src/os/aios/agent/ApkPackageBackend.java": {
       "sha256": "be6792f7934d3ba56ca2b7cef733c0e6971b3ab9a1cb1e21e3a5fddc4e72a81b",
@@ -2394,8 +2698,8 @@
       "bytes": 870
     },
     "android/host-rom/core/os/aios/core/CoreRuntimeProvider.java": {
-      "sha256": "92f42394d8d33bb5fab5657c6ab71c324312c7ca41133cc3a3c6b3011d1f60f7",
-      "bytes": 10279
+      "sha256": "b466bb0ae30794b077d75b4be09e3293dcc398e8f98d61cb410c55db0facfb8d",
+      "bytes": 10747
     },
     "android/host-rom/core/os/aios/core/RomModelIdentity.java": {
       "sha256": "5dfa779ca851c1f240cc37df55d56d7f337ee4f2b3817bb25e8da812267f7bf9",
@@ -2490,16 +2794,20 @@
       "bytes": 840
     },
     "android/miniapp/AndroidManifest.xml": {
-      "sha256": "5e397b2ccb179ba7b18af02821ced675b67df0a4671c6ea8a23973fe45e5181f",
-      "bytes": 1899
+      "sha256": "a8556288ca123711870a2ba705eee591c5afcb7f198b4e7fcda89ab2ec298ee2",
+      "bytes": 1963
     },
     "android/miniapp/assets/aios-presentation.js": {
       "sha256": "5dfb00f8a44032ad5828ed69fff0f76f910e72d0f3b01525a5d5a165bc4d6f00",
       "bytes": 876
     },
     "android/miniapp/assets/ling.js": {
-      "sha256": "2ca68f920ad5235e5a0b8b1842f48c212802271c2b4b7c829df140d86afdbd24",
-      "bytes": 1132
+      "sha256": "6e5720cd8f2ae9c9ec8602d6b6d49960da6f2113e029a05e56315f9ecdf2fe70",
+      "bytes": 3670
+    },
+    "android/miniapp/res/values-zh-rCN/data_access.xml": {
+      "sha256": "e46224f7ee3ce4f2beae0a4874574e731edbc4050bd32a072352857049492d0b",
+      "bytes": 290
     },
     "android/miniapp/res/values-zh-rCN/desktop.xml": {
       "sha256": "81122315af170da81f1f99c57220fdb7c912e9e12aa65b4b0a177423ef792da3",
@@ -2509,6 +2817,14 @@
       "sha256": "054ca41bdaaddf04a680a45e12606a6ce8cd63c270b51bf620b7b475e329c8e7",
       "bytes": 489
     },
+    "android/miniapp/res/values-zh-rCN/planner.xml": {
+      "sha256": "0fb7aadfb8ca2c40ecbd4a7206544aa7505c57f214675411edbee6db62c541ac",
+      "bytes": 182
+    },
+    "android/miniapp/res/values-zh-rTW/data_access.xml": {
+      "sha256": "d93f115c7d69b2e9eeecf45c4899ad18a39f2a1cd4720fac1b04be56471cc36b",
+      "bytes": 290
+    },
     "android/miniapp/res/values-zh-rTW/desktop.xml": {
       "sha256": "fe5c5b47745f21cad6c1282f3eebec1c2ca3bef587b86eae2bdeb7f9c6dacad5",
       "bytes": 437
@@ -2516,6 +2832,10 @@
     "android/miniapp/res/values-zh-rTW/grid.xml": {
       "sha256": "b58d8f6e8deaa287b45a7870be6eb05487d76f545cc5a1d632be06c8b86d5a5b",
       "bytes": 486
+    },
+    "android/miniapp/res/values-zh-rTW/planner.xml": {
+      "sha256": "5212f356e318713f43788b1942fb198e268978d63e5236aa1cd767885bc5323c",
+      "bytes": 188
     },
     "android/miniapp/res/values-zh/desktop.xml": {
       "sha256": "81122315af170da81f1f99c57220fdb7c912e9e12aa65b4b0a177423ef792da3",
@@ -2529,6 +2849,10 @@
       "sha256": "aff7c897829692ac5c98c8bd8cf47e06f156ed9609ec6ec59beb1f18b9201393",
       "bytes": 1439
     },
+    "android/miniapp/res/values/data_access.xml": {
+      "sha256": "6f1e6e746d08a8ea22001e9103bd4d9d7677a10fdf1deff63e4687795cf6f1c6",
+      "bytes": 317
+    },
     "android/miniapp/res/values/desktop.xml": {
       "sha256": "cafd8e400a3536d1b3bf1870aa174b586eb1c32e02eb5d8ba9f7aaf20ceca9a6",
       "bytes": 485
@@ -2541,21 +2865,37 @@
       "sha256": "4b81f1a90e5eb9b8bebec0697e10413c93bba2e653d8df731f24fe64acc0e90c",
       "bytes": 282
     },
+    "android/miniapp/res/values/planner.xml": {
+      "sha256": "016ba3b281c735edc80f707f83960e34dcbcae1aceb74f58f1eca2d5f3e815a4",
+      "bytes": 192
+    },
     "android/miniapp/res/values/strings.xml": {
       "sha256": "97dc8eb096d57a1ea1d1c6466a314d85793263423f9ba9dd2de8715a26e1bcfa",
       "bytes": 1452
     },
     "android/miniapp/src/os/aios/miniapp/Capabilities.java": {
-      "sha256": "9ded6ab6a91ae1a5acdafd788e6f72c0e4e30c65b3b9ecb275d195337f5a1fe3",
-      "bytes": 3424
+      "sha256": "eff11636a529d3024c77b3812448773ee933fa010ddfbf94de1ed4468c766f21",
+      "bytes": 4018
+    },
+    "android/miniapp/src/os/aios/miniapp/DataAccess.java": {
+      "sha256": "6a8d788f3a05c489543d5a1db5827bbb8bdc5c1a43dfc23816c58c6bb4ac8806",
+      "bytes": 12829
+    },
+    "android/miniapp/src/os/aios/miniapp/DataContract.java": {
+      "sha256": "ff13b10756d6ebe29aa98c81b660af3f63759c6ac92f5845a07941db5349d7ab",
+      "bytes": 6054
+    },
+    "android/miniapp/src/os/aios/miniapp/DataRequests.java": {
+      "sha256": "221a30a688ce6d443d8feec1f6153a171c121dc393743a4f69fc4be203b96107",
+      "bytes": 9094
     },
     "android/miniapp/src/os/aios/miniapp/DesktopIntegration.java": {
       "sha256": "898c6326d20939b65628c1d9ea672bd5833f546df36160bd94eaee1125077b76",
       "bytes": 2404
     },
     "android/miniapp/src/os/aios/miniapp/HostActivity.java": {
-      "sha256": "60a304464031ef15a1f6b9b9d5053809942c3a8feeac8eba48c851b4f6fd8ec0",
-      "bytes": 19744
+      "sha256": "218cba3d649a57a413165659aaea4bc315a05f3a4500219d59ed9c695c0299bb",
+      "bytes": 21231
     },
     "android/miniapp/src/os/aios/miniapp/LauncherProvider.java": {
       "sha256": "4b92a4a89440e94981060549eb5b10345a1ff44b7b1684badae6df5d09f363f8",
@@ -2566,12 +2906,12 @@
       "bytes": 3018
     },
     "android/miniapp/src/os/aios/miniapp/ManageActivity.java": {
-      "sha256": "92fda57d8a299f287ef8bd352b7fc59ebd959ba9186408e1dd370463f8830283",
-      "bytes": 7159
+      "sha256": "96f3ad773ca48d1ac404dd1c338f92811197845366f73775ba970dcfcc47ce24",
+      "bytes": 7209
     },
     "android/miniapp/src/os/aios/miniapp/ManagerProvider.java": {
-      "sha256": "5c36d4427312d2268796061baca248c2f8bb9e4d30dc1d4aa52d2336c2c3d5c0",
-      "bytes": 4589
+      "sha256": "acbb95292eedc817898de2a95fe959fa03cbbb7626f87213c105d38bcf385f96",
+      "bytes": 4860
     },
     "android/miniapp/src/os/aios/miniapp/MiniAppGrid.java": {
       "sha256": "d8bc772b20bba598bf45324f977301b41c4ba69465d7d0809af2e3378a04821e",
@@ -2582,8 +2922,8 @@
       "bytes": 766
     },
     "android/miniapp/src/os/aios/miniapp/Store.java": {
-      "sha256": "66a3ac0551499a5fb81bb28091e156307af4cc3fd1b098779154f5760afeacc3",
-      "bytes": 14732
+      "sha256": "e7f5ba787d0084e70fce768446e0635b7b7064c791d3cf7099cd305460b21f20",
+      "bytes": 15558
     },
     "android/miniapp/third_party/LICENSE": {
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
@@ -2794,8 +3134,8 @@
       "bytes": 1805
     },
     "android/workspace/Android.bp": {
-      "sha256": "b8f1c152b9747cf9916f46d1e957ebbe9c294399532eb54c5cc86a2038a2c626",
-      "bytes": 513
+      "sha256": "6d8f0ee17439cf38f4c561d0f7c00a8f47f659084eaf3a936f761a4ea9a64f6b",
+      "bytes": 564
     },
     "android/workspace/AndroidManifest.xml": {
       "sha256": "b5681c82c43f1c8de1478df4544ade40a5d296f3ca412c44a05a8293a673c3cc",
@@ -2805,25 +3145,69 @@
       "sha256": "79aac6ae8d7a248e7cfc3ecb574da6de6588995446def2c113944d0c51eb8260",
       "bytes": 672
     },
+    "android/workspace/res/values-b+zh+Hant/automatic_memory.xml": {
+      "sha256": "54fe830d9e8b96a2729232575205ecfa97abde181fd188fc402bd12c1e2828bd",
+      "bytes": 947
+    },
     "android/workspace/res/values-b+zh+Hant/live_session.xml": {
       "sha256": "cdf187aa5635c34be619e6c177c9ca87ed11b41f18f4e676d763ad2cf094d66b",
       "bytes": 127
+    },
+    "android/workspace/res/values-zh-rCN/automatic_memory.xml": {
+      "sha256": "2046ffdb0611bca60c1a5ccf417ff0faadb1280f8fba8853aa53feec0ddc5bc8",
+      "bytes": 947
+    },
+    "android/workspace/res/values-zh-rCN/planner.xml": {
+      "sha256": "a2e547c3ca2ac131104b203367aa5da6ffef1ee02e14cce48a925f76eae11e58",
+      "bytes": 6592
+    },
+    "android/workspace/res/values-zh-rCN/planner_extra.xml": {
+      "sha256": "260a66c95073983d0155014cec452a93e38629edd949dc2322ff706204c56ef4",
+      "bytes": 2285
     },
     "android/workspace/res/values-zh-rCN/workspace_home.xml": {
       "sha256": "29396600f5c797ea7b259f4fc0dad9de8d562da7340e90403e0c405ea651dc96",
       "bytes": 1650
     },
+    "android/workspace/res/values-zh-rTW/automatic_memory.xml": {
+      "sha256": "54fe830d9e8b96a2729232575205ecfa97abde181fd188fc402bd12c1e2828bd",
+      "bytes": 947
+    },
+    "android/workspace/res/values-zh-rTW/planner.xml": {
+      "sha256": "c14f879b2b84716b6dc82a454f2af33b8eb8c61957a7ed23d311ef86feebd5b0",
+      "bytes": 6604
+    },
+    "android/workspace/res/values-zh-rTW/planner_extra.xml": {
+      "sha256": "4c9fae178de66fdd7d12f54f603390baf209b7f3ce223e568a28647bc2bb9093",
+      "bytes": 2285
+    },
     "android/workspace/res/values-zh-rTW/workspace_home.xml": {
       "sha256": "878cb50300545decd4b551c615221c3b720b4c6d84ed3c1932b92bfa30692268",
       "bytes": 1638
+    },
+    "android/workspace/res/values-zh/automatic_memory.xml": {
+      "sha256": "2046ffdb0611bca60c1a5ccf417ff0faadb1280f8fba8853aa53feec0ddc5bc8",
+      "bytes": 947
     },
     "android/workspace/res/values-zh/live_session.xml": {
       "sha256": "b19383f4187aba7665c0a4bce7d4d7f006343d762bcdc7d9982a2427eed29b1f",
       "bytes": 127
     },
+    "android/workspace/res/values/automatic_memory.xml": {
+      "sha256": "f8aac57c755ae5086d22d8d08e837b09d09988a4c72ec0bdd72487d2e115358f",
+      "bytes": 984
+    },
     "android/workspace/res/values/live_session.xml": {
       "sha256": "95abb6a3c1f51b6170a072fb8826a912f93456e74a6df34c3188a7c76bcec607",
       "bytes": 131
+    },
+    "android/workspace/res/values/planner.xml": {
+      "sha256": "2b1f30fd8ef0b6074ae6a8c0f9657f792e9644688dcb999056a47fca85825e25",
+      "bytes": 6734
+    },
+    "android/workspace/res/values/planner_extra.xml": {
+      "sha256": "1ce7588bfabe11a9881f601015521d978cf70e9417e75694768be4eb7a23c773",
+      "bytes": 2314
     },
     "android/workspace/res/values/workspace_home.xml": {
       "sha256": "25f4eb0c0666a38e0f7e10898fa606e7b9158bef71ceb2ecec1aecfeef37f54b",
@@ -2841,13 +3225,17 @@
       "sha256": "b6214ed095e31d5aca7f43e01704a006935887987d32bc5a6e697b99590e0df1",
       "bytes": 3300
     },
+    "android/workspace/src/os/aios/workspace/PlannerPanel.java": {
+      "sha256": "43178777ec422487ee0aa45fa1a7309eeef76a3276eec66ac5e3d93d1dcbe603",
+      "bytes": 41533
+    },
     "android/workspace/src/os/aios/workspace/SearchPanel.java": {
       "sha256": "3adf294b092e9ad451462651069b48927ae7b0322d2d20a9d2f4407a528bcc65",
       "bytes": 30595
     },
     "android/workspace/src/os/aios/workspace/WorkspaceActivity.java": {
-      "sha256": "0a51d47712d19ad183fd8ea4a3313d05b0aac4d5644e320a0a7be0f1454ddf53",
-      "bytes": 92797
+      "sha256": "fdff1ef3752b8e8bcf4cb296da589718d917491be30aa151ddd1e3e171fe8302",
+      "bytes": 93401
     },
     "android/workspace/src/os/aios/workspace/WorkspaceStore.java": {
       "sha256": "1550f33ca49eb465f0dae430806bb4987313bc7d64492993415707394fa399f6",
@@ -2857,13 +3245,21 @@
       "sha256": "817076e2e742bec1be78530be199783e5516713b06b9dc8a2ed041d004c75a0e",
       "bytes": 2384
     },
+    "assets/media/demo-cover.png": {
+      "sha256": "b0d4b0e2b34239dc148aebc597096f49baa713b6f0f40cbe49852e6d7ed344f5",
+      "bytes": 102557
+    },
+    "assets/media/qq-group.jpg": {
+      "sha256": "1368560cab7d11eb2db1349975bf4d945359cbd342df3431227cd87263feeb94",
+      "bytes": 139221
+    },
     "dependencies.lock.json": {
-      "sha256": "948119374e79d8f06bb545b7c556e5d392bc2f916a44a6e30b280ed8ad72b7aa",
-      "bytes": 28908
+      "sha256": "07a374d4686d66b2fcfc3c013b998a8ee229f0eb3f3966949c4f4563aaab311d",
+      "bytes": 29458
     },
     "docs/ARCHITECTURE.md": {
-      "sha256": "009d65ffc95e5768f7bbb8305bc6e3a69ce2c34771c20211c59b88b05e7c7971",
-      "bytes": 9060
+      "sha256": "87a14263510a23521bd98cb3895fea6f717a9aa615276ff56c539caaa99ef62d",
+      "bytes": 9472
     },
     "docs/BUILDING.md": {
       "sha256": "a912aab777674381b594908ac7168aa7ce42da987a6d11c7597c20cd3153333b",
@@ -2878,8 +3274,8 @@
       "bytes": 3256
     },
     "docs/DESIGN.md": {
-      "sha256": "4be567a39b254c51e4d29a07d2e2518273a1fe3d187ef1c332bd6edf770e6459",
-      "bytes": 5986
+      "sha256": "329529bdb93df4ac181877e2400f292c26c80e62b0ae292f144140296a524fce",
+      "bytes": 6292
     },
     "docs/DISTRIBUTION.md": {
       "sha256": "b7ae332b2170dc7546cf15bb1e2c3a3e9864692562bef1ca8a9e23e30f2b71c8",
@@ -2941,17 +3337,45 @@
       "sha256": "0dbc95c768031849fce4c93f92da769d3f03e546bb33c7b67ab48862d223b338",
       "bytes": 3439
     },
+    "examples/miniapps/daily-news-digest/app.js": {
+      "sha256": "63f01de7f7d5bc231c73f180b888821e1da6b736af154a22c325274b47f4b481",
+      "bytes": 6923
+    },
+    "examples/miniapps/daily-news-digest/data-access.js": {
+      "sha256": "b2c2903bb9d3e93ce45f92e3018ace321b71a10733171251c6406a3399a9fb0b",
+      "bytes": 5491
+    },
+    "examples/miniapps/daily-news-digest/index.html": {
+      "sha256": "3900c1389fe4bd2ad474d9a53feaa558d1d12f64c09a1ee1e17e1327c9d1a15e",
+      "bytes": 3006
+    },
+    "examples/miniapps/daily-news-digest/manifest.json": {
+      "sha256": "a401ab62a07aa3e3b09f8dc410bc1601605577ad6239f4d714a3e69868bd9bca",
+      "bytes": 6028
+    },
+    "examples/miniapps/daily-news-digest/style.css": {
+      "sha256": "668e77279df5a9e8d38507808b6229747929ea57d5a091e502d4997b162b4581",
+      "bytes": 5145
+    },
     "examples/miniapps/ling-calendar/app.js": {
-      "sha256": "2ac26d9ffcee7719a3239e6d73588384ce0ebaaa4697f0693f4f3e62c62275df",
-      "bytes": 6689
+      "sha256": "6948589c1b40b24775559c1d67146cfa2976acfca9afdb905ff1d3c2cb876509",
+      "bytes": 6876
+    },
+    "examples/miniapps/ling-calendar/data-access.js": {
+      "sha256": "688103a1f74cd903bba34e524e5c7841bcc489d81befdd89e5a330769aef938e",
+      "bytes": 2470
     },
     "examples/miniapps/ling-calendar/index.html": {
-      "sha256": "f6c0f6f250e3eeacc85941b4a6c8c8070a85b29f769f9a6d504a91deec007545",
-      "bytes": 2362
+      "sha256": "61de285d89a472e6e8b76fbc06adce5e83905c83d58cb982db6925cfe66fdd21",
+      "bytes": 2478
     },
     "examples/miniapps/ling-calendar/manifest.json": {
-      "sha256": "6ab5138c4f09acca558727b41d5bd72a726dacfc2ac25014957b630af69624a1",
-      "bytes": 90
+      "sha256": "5f4f46702d119b81a636e8851c7edb02ef92a0444a181115d5eb2c5f216c5748",
+      "bytes": 3611
+    },
+    "examples/miniapps/ling-calendar/planner-entry.js": {
+      "sha256": "9c1ffba817688a6f3fc1951116be17e6da5c9df584205d686166d1052ef40624",
+      "bytes": 1815
     },
     "examples/miniapps/ling-calendar/style.css": {
       "sha256": "095f5d5f172d7e4b357120697379267a327cb8ad4e015d306ae9947624d3a80e",
@@ -3054,8 +3478,8 @@
       "bytes": 702
     },
     "integration/lineage-24.0/frameworks__base.patch": {
-      "sha256": "01d0d7d41a23a0a5ab0b18d3412208338f65e7302ad471a31638d520f983a391",
-      "bytes": 101499
+      "sha256": "e13cbd704b4498c293d2a0470035a174a27be4f48a4ae81a571a77f24acfcf04",
+      "bytes": 109808
     },
     "integration/lineage-24.0/frameworks__native.patch": {
       "sha256": "03befdb36349761f700229bb68b9ade783970c3ebb73376e9ae828bad283d0c6",
@@ -3074,8 +3498,8 @@
       "bytes": 2760
     },
     "integration/lineage-24.0/manifest.json": {
-      "sha256": "f067d1625f0e80a0f56cc179763617ac11136d8751fb959e9f0fbe49e77e0e89",
-      "bytes": 46896
+      "sha256": "e7f95185289e7fee03447eaa6a448e79b3ad85f2191099110977b46f9990825e",
+      "bytes": 47952
     },
     "integration/lineage-24.0/packages__apps__Contacts.patch": {
       "sha256": "fe7cdabcd4c1e53465d35373d4253dedf1f2ee25ab850449e7a2daa2b10f4a31",
@@ -3586,8 +4010,12 @@
       "bytes": 4361
     },
     "tests/agent/BackgroundExpiryTests.java": {
-      "sha256": "55dfb8fed77872f9972f9c98ed96606f72e817e5260dba34f59a93cb54e49b4c",
-      "bytes": 2663
+      "sha256": "bca077ab1671a20cf46a0ccd9951f6b5df63044b7439515e0339f152fc1016fd",
+      "bytes": 3674
+    },
+    "tests/agent/CalendarAcceptance.java": {
+      "sha256": "7a03ab892c80f8f13a64b6abaf065cce39a2035c81baf855f549b3261ff3ddaa",
+      "bytes": 9754
     },
     "tests/agent/CleanupAcceptance.java": {
       "sha256": "716c1ae895a5b80f1d17a208efd02652bae1d749662784666d5361f4968e26b8",
@@ -3749,6 +4177,10 @@
       "sha256": "34db839470f1de6a5ab67d860506454aae4505063afa2884e66eb0335a30bcd5",
       "bytes": 1711
     },
+    "tests/agent/SystemPageHandoffTest.java": {
+      "sha256": "d1399d97d72a472c3991dbf01e093c1dcf841ada147573033b8466b9cc8ce1fc",
+      "bytes": 1725
+    },
     "tests/agent/UiActionReadbackTest.java": {
       "sha256": "acf20f86186f00f70aea19b8917192ff66c20db1fe82918fea4b0ad54d78fb28",
       "bytes": 4783
@@ -3765,17 +4197,21 @@
       "sha256": "a8d552e24992952373d6ac7276b34fe04724610d95bbac2ba0291274e138515d",
       "bytes": 1275
     },
+    "tests/agent/UiSemanticTreeTest.java": {
+      "sha256": "d89a0a57efd4ecc49df96299f5d59a285d41e6f833ae92be0678c3827d112ff6",
+      "bytes": 11073
+    },
     "tests/apk-adb/SharedPathTests.java": {
       "sha256": "a77f4c0c8d094fdfd4ee20bd8b186d6aab0957a1ae7137249c3d9b76178a843c",
       "bytes": 1343
     },
     "tests/apk-first-run/SpeechProbe.java": {
-      "sha256": "a40cfc040bc8169cfa11b1898bcbc780b0c82f7f2b018f8249990b3509ac32fe",
-      "bytes": 5515
+      "sha256": "3e3bbf64def61622dadb22127d476e4a45a36324ef28ed840d6ab1be9bbc957b",
+      "bytes": 4565
     },
     "tests/apk-first-run/build_probe.py": {
-      "sha256": "19567f95e7074dad894e2f8d12257ff5740cc1c0c1e06ca36a3d7e70906f7518",
-      "bytes": 2332
+      "sha256": "ece76813e22aa406c0c2af32361dfefe634959b96ef9d29e41c9636006627a2b",
+      "bytes": 1919
     },
     "tests/assistant-i18n/AssistantI18nDevice.java": {
       "sha256": "7a68c4c7f1f2011877719788529ae17e3112aa0fdd7b46f35209110b057e4efa",
@@ -3806,12 +4242,20 @@
       "bytes": 5435
     },
     "tests/codex-runtime/AccountContractTest.java": {
-      "sha256": "3d97647f07d6455d6104081faf674f7086075930fc7239b0593657c00ad9d2f9",
-      "bytes": 6014
+      "sha256": "41d18352bad94f032b33909dc6bd3d2ad63c9b872ccc38b6fdebb686cfc3fa1e",
+      "bytes": 6472
     },
     "tests/codex-runtime/ApiLatencyTests.java": {
       "sha256": "384d3c17d3c0afb7d07303b9941c1b1bb68e78466e7d792eb21974fad71bcfb7",
       "bytes": 3793
+    },
+    "tests/codex-runtime/CliCredentialAcceptance.java": {
+      "sha256": "696a5ab51d6161fdf53355a0593bbdd62999cfb46ce6cffca47a2e1af7315ba1",
+      "bytes": 11959
+    },
+    "tests/codex-runtime/FeishuCliAcceptance.java": {
+      "sha256": "4f42649c2b33dbde87182f4209b42dd1319b5d153039a6115793055055d872f7",
+      "bytes": 2702
     },
     "tests/codex-runtime/FeishuPackageAcceptance.java": {
       "sha256": "87b7dabc280b5c92a2dd563283783e5f7eb1617d8e5263887ceea68d97ecb35d",
@@ -3902,8 +4346,8 @@
       "bytes": 597
     },
     "tests/dream-device/DreamDeviceCases.java": {
-      "sha256": "027b2473904b461fb28bd64a523e467b90d0ca1e0e4c29727ddc4b5bc0f996a4",
-      "bytes": 11260
+      "sha256": "1a79b9693dc520d576267b63af57c156cf4b7d150c4710b083578cabe3f9e706",
+      "bytes": 13298
     },
     "tests/dream-device/DreamGuardAcceptance.java": {
       "sha256": "66f44623d756924bd8048a63366b84103414595354c010bf6bcf33e12083d5d0",
@@ -3926,12 +4370,12 @@
       "bytes": 2349
     },
     "tests/dream-host/os/aios/workspace/Run.java": {
-      "sha256": "8f04a66e919c2b1306286ace895aefc42d3a7e7604029c69c3d43c931e279157",
-      "bytes": 14549
+      "sha256": "a24501d0f46589442f48af8441ad76e8dc90b13129c9694bbe2c3dc65d694f66",
+      "bytes": 14506
     },
     "tests/dream-host/os/aios/workspace/WorkspaceMemory.java": {
-      "sha256": "96132c49ea28e387552d397c0767f10c2fd2115429e1c71b5f0f3dd10fb08950",
-      "bytes": 548
+      "sha256": "205abc81d1c12def0a9d7862f3eb9f37182a66bca3c4a868b3ebd09ac61db27a",
+      "bytes": 782
     },
     "tests/dream-host/os/aios/workspace/WorkspaceStore.java": {
       "sha256": "ea51447900a6380d213fe80e0f91eb7851ee70063a33bf231fbdb75336fd721f",
@@ -3945,13 +4389,25 @@
       "sha256": "1de8b294a92964bd50c46bcf2ef4ef931b2c70bf9f96b77dbb79e7b3da96c7f1",
       "bytes": 2120
     },
+    "tests/event-assistant/AssistantDecisionAcceptance.java": {
+      "sha256": "4399a85348c3a09c8572b1a8ff17a48a83d50e81bfcf0cfc610b88d27d0eead2",
+      "bytes": 5321
+    },
     "tests/event-assistant/AssistantSchedulerAcceptance.java": {
-      "sha256": "6691c3e92beedfd65eb9634004367ff6cc1008e5b068cf761daa4fdec597aca2",
-      "bytes": 12962
+      "sha256": "a881ef368fd00cd9f400b323000971d3802c30dc172256b2d2d40e7f750c46ed",
+      "bytes": 13530
+    },
+    "tests/event-assistant/ProactiveFollowupAcceptance.java": {
+      "sha256": "32440f166252ba557e1feb53f9e89df154f5e92b7c526cb9b058efb4af427e02",
+      "bytes": 9460
     },
     "tests/event-assistant/SchedulerDeviceCommand.java": {
       "sha256": "9a990aec9d9a9017b5ba1119f64464be6d5c183ba2dcc014032988fd2ec9a4ab",
       "bytes": 6542
+    },
+    "tests/event-assistant/ScreenContinuityAcceptance.java": {
+      "sha256": "9ff67b3204d08ee786c70bbad8d4229d9612f0da7f3b79de028ffcfc37b1587a",
+      "bytes": 10086
     },
     "tests/fixtures/install-app/AndroidManifest.xml": {
       "sha256": "dc16b2e0588176049134773d0bb4b77f0b6e60f5e2819ee5affd472b46deb557",
@@ -3968,6 +4424,10 @@
     "tests/fixtures/permission-app/MainActivity.java": {
       "sha256": "c43ddf17444730f5d56b764bcfd9dd17b4bd1fa61720bd6b75489fde4fb46d3e",
       "bytes": 904
+    },
+    "tests/miniapp/DataAccessTest.java": {
+      "sha256": "f06a2c7f296a883a9481484cae57e482c6607687f02953d786ed8c9e27e3ac55",
+      "bytes": 9156
     },
     "tests/miniapp/MiniAppAcceptance.java": {
       "sha256": "d3d31f79181713709b46c9d5fd7aa14b3b82f99aacc336d117269fe54beb0a5f",
@@ -3996,6 +4456,14 @@
     "tests/miniapp/SeedCalendar.java": {
       "sha256": "eb45bbd4b753f14eef82ff156589848fcddf3efcc56cfbd3765b567dd3211a8b",
       "bytes": 1300
+    },
+    "tests/miniapp/data-sdk-test.cjs": {
+      "sha256": "21294fb59184b1af5809e742347529feb77f4d295883d242be428baf64cb2001",
+      "bytes": 3158
+    },
+    "tests/miniapp/data-worker-test.cjs": {
+      "sha256": "8b073bb4fa326afdd743c70706bb49c7dd1bfe366942ca9c386266093f868402",
+      "bytes": 2478
     },
     "tests/miniapp/test-launcher-device.py": {
       "sha256": "c2768cf50d82a3df1a34579be518290b7d24e046a37f0f2b0dc825ebd5d63998",
@@ -4056,6 +4524,30 @@
     "tests/overlay-bypass/probe/ProbeActivity.java": {
       "sha256": "2728f92c749611ba5a17a0c4a5289c8d013bcca6a3c07ddceab03ff05cc6bfd6",
       "bytes": 1592
+    },
+    "tests/project-records/CalendarAcceptance.java": {
+      "sha256": "09a8695cdbcae33a784534b9bdd29b80bf5515f5ddaff6c0dc1459c7c6de918d",
+      "bytes": 9946
+    },
+    "tests/project-records/FollowupCheck.java": {
+      "sha256": "de7ea4f059974ba24c51c32023b9c77890380b4629fdc5470a0e131cc0b301bc",
+      "bytes": 3460
+    },
+    "tests/project-records/ModelCheck.java": {
+      "sha256": "225f8385cc625a52304a896bc99f018711fd681806c7327443b91ae9c2c5e04a",
+      "bytes": 2627
+    },
+    "tests/project-records/OneSentence.java": {
+      "sha256": "47703742176fdee64547f69519d4037f8d2311b3dc5a22efb61f2a7f35c47cf0",
+      "bytes": 4165
+    },
+    "tests/project-records/ProjectRecordsAcceptance.java": {
+      "sha256": "fa5fb504cecd42b1ad1c790d2b7e06d5aa858aa458637f1c732a531ecb51d34a",
+      "bytes": 3252
+    },
+    "tests/project-records/ScheduledRecordCheck.java": {
+      "sha256": "1bec8c20bb860d3ed815b282ed3a69c42c5029fd9da436a2fc5f87a0d3b53317",
+      "bytes": 3756
     },
     "tests/runtime/TurnMemoryContextTests.java": {
       "sha256": "87a52126c4b2841900b15e2f2420e0f8dcd35b992356bed4418ae073ceb6b447",
@@ -4157,6 +4649,14 @@
       "sha256": "ed7d658479781e164a4631b8f0ee6525b2f58a7936b8f6b1394d32a3ddbed0f8",
       "bytes": 362
     },
+    "tests/speech/CloudTranscriptionTest.java": {
+      "sha256": "e5986476d8793ff043de5a0bf6ca211c9bc269bd2aec72e23967822bb7a2b635",
+      "bytes": 4548
+    },
+    "tests/speech/run-http.py": {
+      "sha256": "25b3c316d6374fd6f66f8c76923e584868b2b88e72a2a41c5d2f372d2ae3a546",
+      "bytes": 2170
+    },
     "tests/telephony/ChinaVoltePolicyTest.java": {
       "sha256": "c74bb6640905fa72b140d1e47326f56096b0e1482338ae66a390d9388360d8be",
       "bytes": 690
@@ -4194,24 +4694,28 @@
       "bytes": 2841
     },
     "tests/workspace/LegacySkillMigrationTests.java": {
-      "sha256": "95ba890246798e89c9d235b7b37d80f8753cd04aa1f5cdb6433034b47ed72450",
+      "sha256": "24fb4286b0945536d78d25348f6f80da0f7e675e63c243c6150b6dbc48bdf96d",
       "bytes": 2151
     },
     "tests/workspace/LiveSessionTests.java": {
       "sha256": "21ab7bfe5a4e73c5856958f21cdee666510759b9e5eb3182a365a1a492e8f590",
       "bytes": 5753
     },
+    "tests/workspace/PlannerAcceptance.java": {
+      "sha256": "356ce29b8e81e065256cd46e63639b1e0eda7d7053575326c99b58efca40b118",
+      "bytes": 5425
+    },
     "tests/workspace/WorkspaceMemoryTests.java": {
-      "sha256": "8fe5c63bab2fbe547d42527f5252b9fceda79fd2dcf52a25399d060bc5506865",
-      "bytes": 14425
+      "sha256": "4b91d0de3a7fdbb458f68b263b0e421775739fb34aea3837d52711f54f0185e7",
+      "bytes": 19445
     },
     "tests/workspace/WorkspaceSkillTests.java": {
       "sha256": "1df3fbd827e07689fcc78fea4f49e5a78d2a45d572481777f4e0097a1c8b07fb",
       "bytes": 9209
     },
     "tests/workspace/WorkspaceTestRunner.java": {
-      "sha256": "0a59fda256210732f8c927a5acc32c4497b72ed96d39c575df0d0d147a6fe1cd",
-      "bytes": 19478
+      "sha256": "aa845b9b7310ef0cbb36071c5dea30c3cdb8ac51b4f1c2c7fa3a060188aec3d5",
+      "bytes": 19541
     },
     "third_party/llama/.clang-format": {
       "sha256": "af79954fd4ad65c51a6286ee4102c177726937d6e03ebc5be00a0eb176c3ddbc",
@@ -26198,20 +26702,20 @@
       "bytes": 3113
     },
     "tools/apk/stage.py": {
-      "sha256": "7d0d728f3b5cab6c648e64f23d1aaa58d062dff83ab105c7c5da317b917ebf06",
-      "bytes": 20578
+      "sha256": "16cbc9605ce1d68cd578d8519fa7e42937438e8b24f73575f967e9ae2d65b0aa",
+      "bytes": 20721
     },
     "tools/apk/test_adb_backend.py": {
-      "sha256": "348edb95bd39d68b0f2202b5634f37d9651259b3c1e2b884bf396fbb8c9ed787",
-      "bytes": 1459
+      "sha256": "023f272ce791ae3b76ab21d0fa013ebe92afcac1d0d384c99b63c47d43a56a03",
+      "bytes": 1484
     },
     "tools/apk/test_assembly.py": {
       "sha256": "c608ab25cbccd29ff65d713068f840171b17b0464cccda9a70d1d0eef913c283",
       "bytes": 9172
     },
     "tools/apk/test_window_bootstrap.py": {
-      "sha256": "270bc90db244591b1a4bae5e6f5692720fe146a721b067df03de6d5ff3925652",
-      "bytes": 3097
+      "sha256": "71ef9dd443c3d3ddd1446aaf33ad538e93056840914bb93edd4dcb9958941a49",
+      "bytes": 3121
     },
     "tools/apk/tests/ActivationCompatTest.java": {
       "sha256": "85a40c73e0a2d46b5c8953d40881ceb659eea5a58b0ae999767fcf159bd70670",
@@ -26310,8 +26814,8 @@
       "bytes": 4247
     },
     "tools/distribution/public-files.json": {
-      "sha256": "3951eb8c6b7965ffc4707238ae89a9495150329886fb02913f388e4ccef26bdb",
-      "bytes": 3680
+      "sha256": "660a1ffcd0644d900d3a0a9275453c04aab7e4fd54841dd6bacc5a1054eddbd2",
+      "bytes": 4088
     },
     "tools/distribution/rebuild-litert-api.py": {
       "sha256": "a77061b39d5b72101bd85f730d2586fb9d890fa33e205038211345c11ba238c4",
@@ -26324,6 +26828,26 @@
     "tools/distribution/test_distribution.py": {
       "sha256": "2acea5fe8c366cb89020327d2c80c5c10cdd27a131f5541da5c8f9ef99bff1d9",
       "bytes": 9033
+    },
+    "tools/feishu-cli/LICENSE": {
+      "sha256": "c969fc7e3af68e6bf40b0d8dd9c3dcc377eb685a2139535b203b39fdcad739ee",
+      "bytes": 1084
+    },
+    "tools/feishu-cli/README.md": {
+      "sha256": "b14e530ad6b4a4243b28b1f9409b9c08b98884ef0310217bf43703a08367ae57",
+      "bytes": 433
+    },
+    "tools/feishu-cli/build.py": {
+      "sha256": "2ab22b7c896836c88eac6efd08a3cd040afb6a0585e49c0b90ae31b2a2883c66",
+      "bytes": 1768
+    },
+    "tools/feishu-cli/keychain_aios.go": {
+      "sha256": "622e9ef187debd8a37c23e2ffe15cad8b5ba2be247de3d51d231915de1eca3af",
+      "bytes": 3394
+    },
+    "tools/feishu-cli/keychain_aios_test.go": {
+      "sha256": "891c408622a8b4668f9dd44649ceb241abb15f80ae908d5fc32026d791b0b782",
+      "bytes": 2752
     },
     "tools/lineage/app_batch.py": {
       "sha256": "c2b529f54443e1147032b54118310f5e6af9e7840c79313de2078e6af1bfff4a",
@@ -26345,9 +26869,25 @@
       "sha256": "92dfddd978e9dbb43894d39d89747eaa73921f9250ac1966128df4b315348d75",
       "bytes": 3921
     },
+    "tools/lineage/check-miniapp-data.py": {
+      "sha256": "54350c463312c0636ace8296a2ee221d802807f4a6092b7e32b8bbf5dcfe5cfd",
+      "bytes": 2582
+    },
+    "tools/lineage/check-optional-speech-host.py": {
+      "sha256": "d5efad5e7ac5fa08181f9186bf8250d0204ae1838177ed67120f8e2a21d7ae32",
+      "bytes": 6651
+    },
+    "tools/lineage/check-proactive-followup-host.py": {
+      "sha256": "c58071ec1e232395f84214c250ae051abb6aa2bfda228787311e806dda574e21",
+      "bytes": 1140
+    },
     "tools/lineage/check-turn-memory-host.py": {
-      "sha256": "3bed7c41e78d05c608eb36c426290976cb808de4bee61872f8e5a2797ed68424",
-      "bytes": 654
+      "sha256": "63b3a5ff3573935d751a45f41c6a2fb208143362dc3a7506e64a90d7e04fa08a",
+      "bytes": 648
+    },
+    "tools/lineage/check-ui-semantic.py": {
+      "sha256": "163413d420b8cfdb007792e67be79bc5b0cccacea845b6227862e463bf87537b",
+      "bytes": 1909
     },
     "tools/lineage/finalize-release-candidate.py": {
       "sha256": "eab2921652c3e1dae4215a2d4f62088bcb11e09378ada2b32c2ed2acfbaef21f",
@@ -26374,8 +26914,8 @@
       "bytes": 1149
     },
     "tools/lineage/product_selection.py": {
-      "sha256": "d18be83d44da35f8169bf34e050e4a90a69125dcfaf4e8278b2dfd7db4353955",
-      "bytes": 14561
+      "sha256": "b7d5ef5d71f95b4d8b9a07708ee4dbcc832649ee7b5537429789a5b80ed21ebc",
+      "bytes": 14580
     },
     "tools/lineage/release.py": {
       "sha256": "5fcffcec42655efe80a02f0ea39dc9d2997ed75d55cc44330af8af2147c61e6a",
@@ -26420,14 +26960,6 @@
     "tools/search/build_gpu_probe.py": {
       "sha256": "fef726daf2afdc2bb045144a685eca29238114cb0a640f2b8e03c58e21f87472",
       "bytes": 2433
-    },
-    "assets/media/qq-group.jpg": {
-      "sha256": "1368560cab7d11eb2db1349975bf4d945359cbd342df3431227cd87263feeb94",
-      "bytes": 139221
-    },
-    "assets/media/demo-cover.png": {
-      "sha256": "b0d4b0e2b34239dc148aebc597096f49baa713b6f0f40cbe49852e6d7ed344f5",
-      "bytes": 102557
     }
   }
 }

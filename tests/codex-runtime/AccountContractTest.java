@@ -56,11 +56,14 @@ public final class AccountContractTest extends Instrumentation {
         JSONObject metadata=store.catalog("gpt-6-luna").getJSONArray("models").getJSONObject(0);
         expect(!metadata.getString("base_instructions").isEmpty());
         expect(!metadata.getJSONObject("model_messages").getString("instructions_template").isEmpty());
+        expect(store.fastMode());store.fastMode(false);expect(!store.fastMode());
+        expect(metadata.getJSONArray("service_tiers").getJSONObject(0).getString("id").equals("priority"));
+        store.fastMode(true);expect(new ProviderStore(getTargetContext(),"account_contract_test").fastMode());
         store.effort("low");expect(store.effort().equals("low"));
         store.save(input("openai","https://api.openai.com/v1","").put("model","gpt-6-astra"));
         expect(store.effort().isEmpty());expect(store.secret("openai").equals(fake));
         expect(store.secret("custom").equals(fake));
-        store.select("custom");expect(store.reasoningLevels("gpt-6-luna").length()==0);
+        store.select("custom");expect(!store.fastMode());reject(()->store.fastMode(true));expect(!store.catalog("test-model").getJSONArray("models").getJSONObject(0).has("service_tiers"));expect(store.reasoningLevels("gpt-6-luna").length()==0);
         store.select("custom");expect(store.active().equals("custom"));store.remove("custom");expect(!store.publicConfig("custom").getBoolean("configured"));
         out.putString("result","PASS "+assertions+" account contracts; isolated prefs; no live keys or network");finish(-1,out);
     }catch(Exception e){out.putString("result","FAIL "+e.getClass().getSimpleName()+" assertion "+assertions);finish(0,out);}finally{store.prefs.edit().clear().commit();}}

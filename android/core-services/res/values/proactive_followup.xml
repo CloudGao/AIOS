@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="followup_invalid">The follow-up request is incomplete or invalid. Read the scheduler interface and try again.</string>
+    <string name="followup_conflict">This follow-up changed, is stopped, or needs attention. Refresh its state before continuing.</string>
+</resources>

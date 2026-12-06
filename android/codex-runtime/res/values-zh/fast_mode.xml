@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_fast_name">Fast 模式</string>
+    <string name="provider_fast_description">Fast 使用价格更高的处理档位，不改变思考强度。下次助手发送生效，包括已有会话。可用性与实际速度取决于模型和账号，后台摘要保留原策略。</string>
+    <string name="provider_fast_unavailable">仅适用于官方 OpenAI API</string>
+    <string name="provider_fast_changed">提供商已改变，请重新打开此设置。</string>
+</resources>

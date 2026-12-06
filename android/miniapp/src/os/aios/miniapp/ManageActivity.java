@@ -41,7 +41,7 @@ public final class ManageActivity extends Activity {
   JSONObject a=current();if(!"installed".equals(a.getString("state")))throw new IllegalStateException(getString(R.string.unavailable));
   if(!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)||!WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA))throw new IllegalStateException(getString(R.string.cleanup_unavailable));
   busy=true;HostActivity.closeApp(id);render();
-  Runnable done=()->runOnUiThread(()->{try{current();deleteSharedPreferences("mini_receipts_"+generation);JSONObject grants=Store.get(this).app(id).getJSONObject("grants");ArrayList<String> keys=new ArrayList<>();grants.keys().forEachRemaining(keys::add);for(String k:keys)Store.get(this).grant(id,generation,k,false);Toast.makeText(this,os.aios.core.DisplayText.clean(R.string.data_cleared),Toast.LENGTH_SHORT).show();}catch(Exception e){error(e);}finally{busy=false;render();}});
+  Runnable done=()->runOnUiThread(()->{try{current();Store.get(this).data().requests.clear(generation);deleteSharedPreferences("mini_receipts_"+generation);JSONObject grants=Store.get(this).app(id).getJSONObject("grants");ArrayList<String> keys=new ArrayList<>();grants.keys().forEachRemaining(keys::add);for(String k:keys)Store.get(this).grant(id,generation,k,false);Toast.makeText(this,os.aios.core.DisplayText.clean(R.string.data_cleared),Toast.LENGTH_SHORT).show();}catch(Exception e){error(e);}finally{busy=false;render();}});
   ProfileStore profiles=ProfileStore.getInstance();String profile=Store.profile(a);if(profiles.getAllProfileNames().contains(profile))WebStorageCompat.deleteBrowsingData(profiles.getProfile(profile).getWebStorage(),done);else done.run();
  }catch(Exception e){busy=false;error(e);render();}}
 }

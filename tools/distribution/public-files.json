@@ -98,7 +98,17 @@
     "tools/lineage/finalize-release-candidate.py",
     "docs/GITHUB_PUBLISHING.md",
     ".github/ISSUE_TEMPLATE/*.md",
-    ".github/pull_request_template.md"
+    ".github/pull_request_template.md",
+    "tests/speech/run-http.py",
+    "tools/feishu-cli/LICENSE",
+    "tools/feishu-cli/README.md",
+    "tools/feishu-cli/build.py",
+    "tools/feishu-cli/keychain_aios.go",
+    "tools/feishu-cli/keychain_aios_test.go",
+    "tools/lineage/check-miniapp-data.py",
+    "tools/lineage/check-optional-speech-host.py",
+    "tools/lineage/check-proactive-followup-host.py",
+    "tools/lineage/check-ui-semantic.py"
   ],
   "exclude": [
     "*/__pycache__/*",

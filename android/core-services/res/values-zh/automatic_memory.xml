@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_evidence_invalid">记忆的依据类型或可信度无效。</string>
+    <string name="memory_source_required">自动保存记忆需要关联来源会话。</string>
+</resources>

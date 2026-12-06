@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="followup_title">Proactive follow-up</string>
+    <string name="followup_hint">Continue authorized unfinished work when its conditions are ready. No update means no notification.</string>
+    <string name="followup_enabled">Enable proactive follow-up</string>
+    <string name="followup_30">Check every 30 minutes</string>
+    <string name="followup_60">Check every 60 minutes</string>
+    <string name="followup_budget">Daily run budget: %1$s of %2$s reserved</string>
+    <string name="followup_budget_hint">Each follow-up execution reserves one attempt, including interrupted attempts. Resuming the same execution keeps its reservation. This is not a token or cost limit. Background timing may be delayed.</string>
+    <string name="followup_budget_edit">Daily run budget</string>
+    <string name="followup_empty">No follow-ups yet. Ask the assistant to follow up on a specific task.</string>
+    <string name="followup_check">Check now</string>
+    <string name="followup_pause">Pause</string>
+    <string name="followup_resume">Resume</string>
+    <string name="followup_cancel">Cancel follow-up</string>
+    <string name="followup_answer">Answer and continue</string>
+    <string name="followup_answer_hint">Your decision for the current question</string>
+    <string name="followup_save">Save</string>
+    <string name="followup_back">Back</string>
+    <string name="followup_refresh">Refresh</string>
+    <string name="followup_error">Could not update follow-up</string>
+    <string name="followup_error_hint">Refresh and check the current state and your authorization. No new action was confirmed.</string>
+    <string name="followup_goal">Goal: %1$s</string>
+    <string name="followup_completion">Done when: %1$s</string>
+    <string name="followup_scope">Authorized scope: %1$s</string>
+    <string name="followup_next">Next step: %1$s</string>
+    <string name="followup_last">Last check: %1$s</string>
+    <string name="followup_due">Next eligible check: %1$s</string>
+    <string name="followup_none">Not scheduled</string>
+    <string name="followup_waiting">Waiting for the next check or condition</string>
+    <string name="followup_progress">Continuing remaining steps</string>
+    <string name="followup_needs_user">Waiting for your decision</string>
+    <string name="followup_completed">Completed</string>
+    <string name="followup_paused">Paused</string>
+    <string name="followup_cancelled">Cancelled</string>
+    <string name="followup_attention">Needs inspection; automatic retry stopped</string>
+    <string name="followup_outcome_unknown">Outcome unknown; verify before continuing</string>
+    <string name="followup_quiet">Deferred until daytime</string>
+    <string name="followup_budget_wait">Daily budget reached; waiting for the next day</string>
+    <string name="followup_records">Execution records</string>
+    <string name="followup_notice">A followed task has a result or needs your attention.</string>
+    <string name="followup_queued">Queued</string>
+    <string name="followup_running">Running or stopping</string>
+    <string name="followup_resolve">Record verified completion</string>
+    <string name="followup_evidence_hint">Describe the result you verified. This does not run the task again.</string>
+</resources>

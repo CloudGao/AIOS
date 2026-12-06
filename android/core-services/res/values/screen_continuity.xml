@@ -1,0 +1,15 @@
+<resources>
+    <string name="invalid_screen_policy">Unknown screen policy.</string>
+    <string name="screen_binding_capacity">The requested screens exceed this task’s screen limit.</string>
+    <string name="screen_binding_not_available">Enable screen retention before binding the current screen.</string>
+    <string name="screen_binding_owner_or_state_changed">Only active screens owned by this conversation can be bound. Refresh the screen list.</string>
+    <string name="screen_context_lost">The original screen is no longer available. Review the task before explicitly resetting its screen context.</string>
+    <string name="screen_execution_not_running">Screen retention can only be changed by the active execution.</string>
+    <string name="screen_execution_not_stopped">The execution has not stopped or an action result is still unresolved.</string>
+    <string name="screen_retention_not_in_rule">This automation does not authorize retaining the screen between runs.</string>
+    <string name="screen_retention_requires_screen_mode">Screen retention requires a task that uses a screen.</string>
+    <string name="screen_retention_requires_ui_capability">Screen retention requires UI authorization.</string>
+    <string name="screen_rule_busy">The automation already has screen context or pending work. Review it before binding another screen.</string>
+    <string name="screen_rule_revision_conflict">The automation changed. Reload it before modifying its screen context.</string>
+    <string name="screen_stop_execution_first">Pause the current execution and wait for it to stop before changing screen retention.</string>
+</resources>

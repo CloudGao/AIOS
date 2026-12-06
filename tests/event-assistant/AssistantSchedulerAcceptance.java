@@ -14,6 +14,9 @@ public final class AssistantSchedulerAcceptance extends Instrumentation {
  JSONObject checkpoint(JSONObject e,String state)throws Exception{return scheduler.internal("checkpoint",new JSONObject().put("id",e.getString("id")).put("generation",e.getInt("generation")).put("state",state));}
  public void onCreate(Bundle b){super.onCreate(b);start();}
  public void onStart(){Bundle result=new Bundle();try{
+  // The runner restarts the real Agent after instrumentation restarts Core's in-memory registry.
+  for(int wait=0;wait<120&&!os.aios.core.CoreCapabilities.feature(getTargetContext(),"virtual-screen").optString("state").equals("ready");wait++)Thread.sleep(500);
+  check(os.aios.core.CoreCapabilities.feature(getTargetContext(),"virtual-screen").optString("state").equals("ready"),"device capability report ready after instrumentation restart");
   name="assistant-test-"+UUID.randomUUID()+".db";store=new AutomationStore(getTargetContext(),name);scheduler=new AssistantScheduler(store,getTargetContext(),null);
   JSONObject r=create("dedupe",false),first=start(r,"one");scheduler.accept(r,event("one"));check(scheduler.call("execution.list",new JSONObject()).getJSONArray("items").length()==1,"event deduplication");start(r,"two");scheduler.internal("dispatch",new JSONObject());check(runState(first.getString("id")).getString("state").equals("preparing"),"first ready consumed");check(scheduler.activeHeadless()==1,"same rule serial");
   JSONObject e=runState(first.getString("id"));rejects(()->scheduler.internal("checkpoint",new JSONObject().put("id",e.getString("id")).put("generation",99).put("state","running")),"stale generation rejected");checkpoint(e,"succeeded");scheduler.internal("dispatch",new JSONObject());check(scheduler.activeHeadless()==1,"next occurrence admitted");
@@ -59,6 +62,8 @@ public final class AssistantSchedulerAcceptance extends Instrumentation {
    check(w.call("session.list",new JSONObject()).toString().indexOf("automation-hidden")<0,"automation marker works before projection");
    w.call("home.snapshot",new JSONObject());check(true,"home ignores hidden automation thread");
   }finally{getTargetContext().deleteDatabase(workspaceName);}
+  count+=ScreenContinuityAcceptance.run(getTargetContext());
+  count+=ProactiveFollowupAcceptance.run(getTargetContext());
   result.putString("stream","PASS "+count+" isolated scheduler/SQLite assertions\n");finish(-1,result);
  }catch(Throwable failure){result.putString("stream","FAIL after "+count+": "+android.util.Log.getStackTraceString(failure));finish(0,result);}finally{if(scheduler!=null)try{JSONArray a=scheduler.rows("assistant_rules","");for(int i=0;i<a.length();i++){String sub=a.getJSONObject(i).optString("subscription");if(!sub.isEmpty())os.aios.core.events.EventHub.unsubscribe(sub);}}catch(Exception ignored){}if(store!=null)store.close();if(name!=null)getTargetContext().deleteDatabase(name);}}
 }

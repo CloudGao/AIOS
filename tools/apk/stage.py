@@ -144,7 +144,7 @@ def stage(destination=DEST):
     payload_record=next(item for item in json.loads((ROOT/'integration/lineage-24.0/assets.json').read_text())['files'] if item['destination'].endswith('/aios-codex-app-server'))
     payload_file=ROOT/payload_record['origin'].removeprefix('source:')
     if hashlib.sha256(payload_file.read_bytes()).hexdigest()!=payload_record['sha256']:raise ValueError('Codex payload provenance mismatch')
-    for source,name in [(ROOT/'tools/codex-runtime/build/arm64-v8a/release/libcodex_app_server.so','libcodex_app_server.so'),(ROOT/'android/codex-runtime/native/libaios_node.so','libaios_node.so'),(ROOT/'android/codex-runtime/native/libaios_cli_launcher.so','libaios_cli_launcher.so')]:write('native/'+name,source.read_bytes(),source)
+    for source,name in [(ROOT/'tools/codex-runtime/build/arm64-v8a/release/libcodex_app_server.so','libcodex_app_server.so'),(ROOT/'android/codex-runtime/native/libaios_node.so','libaios_node.so'),(ROOT/'android/codex-runtime/native/libaios_cli_launcher.so','libaios_cli_launcher.so'),(ROOT/'android/codex-runtime/native/libaios_lark_cli.so','libaios_lark_cli.so')]:write('native/'+name,source.read_bytes(),source)
     for directory,target in [('android/codex-runtime/assets','assets'),('android/codex-runtime/workspace','assets/aios-workspace'),('android/miniapp/assets','assets'),('android/core-services/third_party/documents/licenses','assets/document-licenses')]:
         for source in sorted((ROOT/directory).rglob('*')):
             if source.is_file():write(target+'/'+str(source.relative_to(ROOT/directory)),source.read_bytes(),source)
@@ -176,7 +176,7 @@ def stage(destination=DEST):
  manifest: "AndroidManifest.xml", resource_dirs: RESOURCES, asset_dirs: ["assets"],
  aaptflags: ["--auto-add-overlay"],
  static_libs: ["AIOSApkSpeech", "AIOSApkCommonmark", "AIOSApkPdfbox", "AIOSApkWebkit", "kotlin-stdlib", "androidx.work_work-runtime", "androidx.javascriptengine_javascriptengine"],
- jni_libs: ["libaios_apk_whisper", "libaios_apk_onnx", "libaios_apk_sherpa", "libaios_apk_sherpa_c", "libaios_apk_sherpa_cxx", "libaios_apk_codex", "libaios_apk_node", "libaios_apk_cli", "libaios_apk_spake2", "libaios_apk_touch"],
+ jni_libs: ["libaios_apk_whisper", "libaios_apk_onnx", "libaios_apk_sherpa", "libaios_apk_sherpa_c", "libaios_apk_sherpa_cxx", "libaios_apk_codex", "libaios_apk_node", "libaios_apk_cli", "libaios_apk_lark", "libaios_apk_spake2", "libaios_apk_touch"],
  use_embedded_native_libs: false, compile_multilib: "64", updatable: true,
  optimize: { enabled: false }, dex_preopt: { enabled: false }, certificate: "testkey",
 }
@@ -187,7 +187,7 @@ android_library_import { name: "AIOSApkPdfbox", aars: ["deps/documents/pdfbox-an
 android_library_import { name: "AIOSApkWebkit", aars: ["deps/webkit/webkit-1.13.0.aar"], sdk_version: "35", min_sdk_version: "23", static_libs: ["androidx.annotation_annotation", "androidx.annotation_annotation-experimental", "androidx.core_core", "jspecify"] }
 java_library { name: "AIOSApkShell", srcs: ["shell/**/*.java"], installable: true, compile_dex: true, min_sdk_version: "35", libs: ["framework"], optimize: { enabled: false }, dex_preopt: { enabled: false } }
 '''.replace('RESOURCES',json.dumps(resource_dirs))
-    for module,filename in [('libaios_apk_whisper','libaios_whisper.so'),('libaios_apk_onnx','libonnxruntime.so'),('libaios_apk_sherpa','libsherpa-onnx-jni.so'),('libaios_apk_sherpa_c','libsherpa-onnx-c-api.so'),('libaios_apk_sherpa_cxx','libsherpa-onnx-cxx-api.so'),('libaios_apk_codex','libcodex_app_server.so'),('libaios_apk_node','libaios_node.so'),('libaios_apk_cli','libaios_cli_launcher.so')]:
+    for module,filename in [('libaios_apk_whisper','libaios_whisper.so'),('libaios_apk_onnx','libonnxruntime.so'),('libaios_apk_sherpa','libsherpa-onnx-jni.so'),('libaios_apk_sherpa_c','libsherpa-onnx-c-api.so'),('libaios_apk_sherpa_cxx','libsherpa-onnx-cxx-api.so'),('libaios_apk_codex','libcodex_app_server.so'),('libaios_apk_node','libaios_node.so'),('libaios_apk_cli','libaios_cli_launcher.so'),('libaios_apk_lark','libaios_lark_cli.so')]:
         bp+='cc_prebuilt_library_shared { name: "'+module+'", stem: "'+filename[:-3]+'", srcs: ["native/'+filename+'"], sdk_version: "35", min_sdk_version: "35", compile_multilib: "64", stl: "none", check_elf_files: false, strip: { none: true } }\n'
     bp+='cc_library_shared { name: "libaios_apk_spake2", stem: "libspake2", srcs: ["native/spake2_jni.cpp"], static_libs: ["libcrypto_static"], header_libs: ["jni_headers"], sdk_version: "35", min_sdk_version: "35", compile_multilib: "64", stl: "libc++_static", cflags: ["-Wno-writable-strings", "-Wno-unused-parameter"] }\n'
     bp+='cc_library_shared { name: "libaios_apk_touch", stem: "libaios_touch", srcs: ["native/touch_monitor.cpp"], header_libs: ["jni_headers"], sdk_version: "35", min_sdk_version: "35", compile_multilib: "64", stl: "libc++_static", cflags: ["-Wall", "-Wextra", "-Werror"] }\n'

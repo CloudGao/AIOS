@@ -28,6 +28,7 @@ public final class ManagerProvider extends ContentProvider {
  }
  JSONObject execute(String method,JSONObject p)throws Exception {
   Store s=Store.get(getContext());Object data;
+  if(method.startsWith("data.")){try{JSONObject result=s.data().execute(method.substring(5),p);return java.util.Set.of("data.read","data.write","data.status").contains(method)?s.data().await(p,result):result;}catch(Exception e){return DataAccess.error(getContext(),e);}}
   switch(method){
    case "desktop":{
     JSONObject app=s.app(p.getString("id"));if(!app.getString("generation").equals(p.getString("generation")))throw new IllegalArgumentException("Stale mini app");

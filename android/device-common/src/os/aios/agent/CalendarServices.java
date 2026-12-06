@@ -50,7 +50,7 @@ final class CalendarServices {
   if(op.equals("calendar.instances")){
    long start=p.getLong("begin_ms"),end=p.getLong("end_ms");if(start<0||end<=start||end-start>366L*86400000)throw new IllegalArgumentException("Instance interval must be within 366 days");
    Uri.Builder uri=Instances.CONTENT_URI.buildUpon();ContentUris.appendId(uri,start);ContentUris.appendId(uri,end);
-   return ok(rows(uri.build(),new String[]{"event_id","title","begin","end","allDay","calendar_id"},"begin>? OR (begin=? AND event_id>?)",new String[]{String.valueOf(p.optLong("after_begin_ms",-1)),String.valueOf(p.optLong("after_begin_ms",-1)),String.valueOf(p.optLong("after_event_id",0))},"begin ASC,event_id ASC",limit));
+   return ok(rows(uri.build(),new String[]{"event_id","title","begin","end","allDay","calendar_id","availability","eventStatus","selfAttendeeStatus","visible"},"begin>? OR (begin=? AND event_id>?)",new String[]{String.valueOf(p.optLong("after_begin_ms",-1)),String.valueOf(p.optLong("after_begin_ms",-1)),String.valueOf(p.optLong("after_event_id",0))},"begin ASC,event_id ASC",limit));
   }
   if(c.checkSelfPermission("android.permission.WRITE_CALENDAR")!=0)return new JSONObject().put("state","permission_required").put("permission","android.permission.WRITE_CALENDAR");
   long begin=p.getLong("begin_ms"),end=p.getLong("end_ms");String title=p.getString("title").trim();boolean allDay=p.optBoolean("all_day",false);
@@ -59,18 +59,26 @@ final class CalendarServices {
   if(allDay){if(begin%86400000!=0||end%86400000!=0)throw new IllegalArgumentException("All-day timestamps must be UTC midnight; end is exclusive");timezone="UTC";}
   JSONArray reminders=p.optJSONArray("reminder_minutes");if(reminders==null)reminders=new JSONArray();if(reminders.length()>5)throw new IllegalArgumentException("At most 5 reminders");
   HashSet<Integer> unique=new HashSet<>();for(int i=0;i<reminders.length();i++){int min=reminders.getInt(i);if(min<0||min>40320||!unique.add(min))throw new IllegalArgumentException("Reminder values must be unique, 0..40320");}
-  long id=op.equals("calendar.update")?p.getLong("id"):-1;JSONObject previous=id>0?get(id):null;
+  long id=(op.equals("calendar.update")||op.equals("calendar.validate")&&p.has("id"))?p.getLong("id"):-1;JSONObject previous=id>0?get(id):null;
   String rule=p.optString("rrule","");validateRule(rule);
   if(previous!=null&&previous.getLong("dtstart")!=p.getLong("expected_begin_ms"))throw new IllegalStateException("Event changed; read again");
+  if(op.equals("calendar.validate"))return ok(new JSONObject().put("valid",true));
   long calendarId=calendar(previous!=null?previous.getLong("calendar_id"):p.optLong("calendar_id",0),timezone);
   ContentValues v=new ContentValues();v.put(Events.CALENDAR_ID,calendarId);v.put(Events.TITLE,title);v.put(Events.DTSTART,begin);v.put(Events.DTEND,end);v.put(Events.EVENT_TIMEZONE,timezone);v.put(Events.EVENT_LOCATION,p.optString("location",""));v.put(Events.DESCRIPTION,p.optString("description",""));v.put(Events.ALL_DAY,allDay?1:0);v.put(Events.HAS_ALARM,unique.isEmpty()?0:1);
   if(rule.isEmpty()){v.putNull(Events.RRULE);v.putNull(Events.DURATION);}else{v.put(Events.RRULE,rule);v.putNull(Events.DTEND);v.put(Events.DURATION,allDay?"P"+((end-begin)/86400000)+"D":"PT"+((end-begin)/1000)+"S");if((end-begin)%1000!=0)throw new IllegalArgumentException("Recurring duration must be whole seconds");}
   ArrayList<ContentProviderOperation> ops=new ArrayList<>();
   if(id<0)ops.add(ContentProviderOperation.newInsert(Events.CONTENT_URI).withValues(v).build());else{
-   ops.add(ContentProviderOperation.newUpdate(Events.CONTENT_URI).withSelection("_id=? AND dtstart=?",new String[]{String.valueOf(id),String.valueOf(p.getLong("expected_begin_ms"))}).withValues(v).withExpectedCount(1).build());
-   ops.add(ContentProviderOperation.newDelete(Reminders.CONTENT_URI).withSelection("event_id=?",new String[]{String.valueOf(id)}).build());
+   String where="_id=? AND dtstart=?";ArrayList<String> compare=new ArrayList<>();compare.add(String.valueOf(id));compare.add(String.valueOf(p.getLong("expected_begin_ms")));
+   // ContentProviderOperation stringifies null selection arguments as "null".
+   // Keep SQL NULL predicates literal so optional event fields still match atomically.
+   JSONObject expected=p.optJSONObject("_planner_expected");if(expected!=null)for(String key:new String[]{"title","dtend","eventTimezone","eventLocation","description","allDay","rrule","duration"}){
+    if(expected.isNull(key))where+=" AND "+key+" IS NULL";
+    else{where+=" AND "+key+" IS ?";compare.add(expected.getString(key));}
+   }
+   ops.add(ContentProviderOperation.newUpdate(Events.CONTENT_URI).withSelection(where,compare.toArray(new String[0])).withValues(v).withExpectedCount(1).build());
+   if(!p.optBoolean("_preserve_reminders"))ops.add(ContentProviderOperation.newDelete(Reminders.CONTENT_URI).withSelection("event_id=?",new String[]{String.valueOf(id)}).build());
   }
-  for(int min:unique){ContentProviderOperation.Builder b=ContentProviderOperation.newInsert(Reminders.CONTENT_URI).withValue(Reminders.MINUTES,min).withValue(Reminders.METHOD,Reminders.METHOD_ALERT);if(id<0)b.withValueBackReference(Reminders.EVENT_ID,0);else b.withValue(Reminders.EVENT_ID,id);ops.add(b.build());}
+  if(id<0||!p.optBoolean("_preserve_reminders"))for(int min:unique){ContentProviderOperation.Builder b=ContentProviderOperation.newInsert(Reminders.CONTENT_URI).withValue(Reminders.MINUTES,min).withValue(Reminders.METHOD,Reminders.METHOD_ALERT);if(id<0)b.withValueBackReference(Reminders.EVENT_ID,0);else b.withValue(Reminders.EVENT_ID,id);ops.add(b.build());}
   ContentProviderResult[] result=c.getContentResolver().applyBatch(CalendarContract.AUTHORITY,ops);if(id<0)id=ContentUris.parseId(result[0].uri);
   JSONObject saved=get(id);if(!saved.getString("title").equals(title)||saved.getLong("dtstart")!=begin||saved.optLong("dtend",saved.optLong("first_end_ms",-1))!=end)throw new IllegalStateException("Write readback mismatch; inspect event "+id);
   return ok(saved);

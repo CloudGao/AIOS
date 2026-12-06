@@ -794,6 +794,23 @@
       "bytes": 50593792,
       "sha256": "735c4bb3d104ff84416a33b494905f1364caf9f7118b0b06f4097ac7f3686b40",
       "verification": "pinned_token_embedding_table_checked_before_GPU_transformer"
+    },
+    {
+      "scope": "source",
+      "path": "android/codex-runtime/native/libaios_lark_cli.so",
+      "bytes": 46125016,
+      "sha256": "0e01c7a0e7987080a01aab4c83f729eae7d0c3a03e8890484ec736afbf422d68",
+      "profiles": [
+        "apk",
+        "rom"
+      ],
+      "mode": 493,
+      "url": null,
+      "source_urls": [
+        "https://github.com/larksuite/cli/tree/71f8b946f483575999994023b31453eddf8110e8"
+      ],
+      "distribution": "Build with tools/feishu-cli/build.py",
+      "verification": "source pinned; rebuild unverified"
     }
   ]
 }

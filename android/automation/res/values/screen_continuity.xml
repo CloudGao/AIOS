@@ -1,0 +1,15 @@
+<resources>
+    <string name="screen_context_in_use">Using the retained screen</string>
+    <string name="screen_context_lost">The original screen is no longer available. Review the task before explicitly resetting its screen context.</string>
+    <string name="screen_context_releasing">Releasing screen context</string>
+    <string name="screen_context_retained">Screen context retained</string>
+    <string name="screen_policy_hint">Keep the original page and conversation until released. Uses a screen slot; every run must observe the page again.</string>
+    <string name="screen_policy_label">Keep the current screen between runs</string>
+    <string name="screen_policy_recreate">Independent runs · release after ten idle minutes</string>
+    <string name="screen_policy_retain">Continue on the retained screen</string>
+    <string name="screen_reset_action">Release</string>
+    <string name="screen_reset_cancel">Cancel</string>
+    <string name="screen_reset_confirm">Release the saved screen? The next run may reopen the application; unsaved page state may be lost.</string>
+    <string name="screen_reset_label">Release screen context</string>
+    <string name="screen_policy_changed">Screen policy changed. Cancel this old occurrence or review the rule before continuing.</string>
+</resources>

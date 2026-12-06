@@ -1,0 +1,8 @@
+<resources>
+    <string name="screen_binding_persist_failed">The screen binding could not be saved.</string>
+    <string name="screen_context_lost">The original screen is no longer available. Review the task before explicitly resetting its screen context.</string>
+    <string name="screen_context_unavailable">This screen is reserved for an automation or its context is lost. Check the automation before continuing.</string>
+    <string name="screen_retention_invalid">Choose idle or retain for screen retention.</string>
+    <string name="screen_retention_recovery">Protected pages require user takeover. Resume checks system policy; unretained screens expire after ten idle minutes.</string>
+    <string name="scheduled_screen_context_instruction">Screen policy: %1$s. Read the scheduler screen-continuity guidance before UI operations. Observe retained screens again before acting; old coordinates are invalid.</string>
+</resources>

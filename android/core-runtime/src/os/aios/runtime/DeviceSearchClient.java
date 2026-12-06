@@ -5,7 +5,7 @@ import android.os.*;
 import java.util.concurrent.*;
 import org.json.JSONObject;
 
-/** Bounded, read-only RPC. Never invoke while holding a business database transaction. */
+/** Bounded device RPC. Search is read-only; planner.calendar uses a narrow calendar operation allowlist. Never invoke while holding a business database transaction. */
 public final class DeviceSearchClient {
     private final Context context;
     public DeviceSearchClient(Context c) { context=c.getApplicationContext(); }

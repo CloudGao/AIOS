@@ -1,0 +1,21 @@
+<resources>
+    <string name="speech_settings_title">語音辨識</string>
+    <string name="speech_settings_summary">選擇辨識方式與編輯常用詞</string>
+    <string name="speech_original">原有辨識服務（預設）</string>
+    <string name="speech_cloud">OpenAI 雲端辨識</string>
+    <string name="speech_cloud_info">雲端辨識會將錄音和下方詞彙傳送給 OpenAI，並產生 API 費用。沿用已儲存的官方 OpenAI API 金鑰，與聊天模型選擇獨立。每次錄音最長 30 秒。失敗不會自動切換服務，離開語音輸入時取消。</string>
+    <string name="speech_words_title">常用詞提示</string>
+    <string name="speech_words_hint">每行一個詞，例如 AIOS、Codex</string>
+    <string name="speech_words_info">最多 64 個相關詞，每詞最多 64 字，總計最多 2048 字。這些是辨識提示，不會強制替換原話。目前僅用於 OpenAI 辨識；內建離線引擎不支援此詞表。不會自動下載公共詞庫。</string>
+    <string name="speech_save">儲存</string>
+    <string name="speech_saved">已儲存，下次語音輸入生效。</string>
+    <string name="speech_save_failed">語音設定儲存失敗，請重試。</string>
+    <string name="speech_words_invalid">請保持最多 64 個詞、每詞 64 字、總計 2048 字，且不含控制字元和角括號。</string>
+    <string name="speech_key_missing">請在帳號中設定官方 OpenAI API 金鑰，或選擇原有辨識服務。</string>
+    <string name="speech_auth_failed">OpenAI 拒絕了轉寫請求，請檢查 API 金鑰及權限。</string>
+    <string name="speech_quota">OpenAI 額度不足或請求受限，請檢查 API 帳單或稍後重試。</string>
+    <string name="speech_model_unavailable">此 API 帳號的轉寫模型無法使用。</string>
+    <string name="speech_request_failed">雲端轉寫失敗或逾時，未向對話傳送內容。請重試或在設定中更換辨識方式。</string>
+    <string name="speech_capture_failed">無法錄音，請檢查麥克風是否可用後重試。</string>
+    <string name="speech_too_long">錄音已達 30 秒，請分成較短訊息重試；未傳送截斷內容。</string>
+</resources>

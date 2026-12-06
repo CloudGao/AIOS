@@ -88,6 +88,7 @@
   <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize" android:enableOnBackInvokedCallback="false">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
   </activity>
+  <activity android:name=".SpeechSettingsActivity" android:exported="false"/>
   <activity android:label="@string/assistant_assistant_d78a1" android:name=".AssistantActivity" android:exported="true" android:theme="@style/AIOSAssistantTheme" android:taskAffinity="os.aios.assistant" android:launchMode="singleTask" android:excludeFromRecents="true" android:windowSoftInputMode="adjustResize|stateAlwaysHidden" android:enableOnBackInvokedCallback="false">
    <intent-filter><action android:name="android.intent.action.ASSIST"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
   </activity>

@@ -12,12 +12,13 @@ import java.util.*;
 public final class AssistantActivity extends Activity implements RecognitionListener {
  private android.content.ComponentName speechComponent;private boolean speechReady,retried;
  private final Runnable readyTimeout=()->{if(!this.finished&&!speechReady)onError(SpeechRecognizer.ERROR_SERVER_DISCONNECTED);};
+ private CloudSpeechInput cloudSpeech;
  private String gesture="",pendingWords="";
  private SpeechRecognizer recognizer;private final Handler handler=new Handler(Looper.getMainLooper());private boolean finished,started,inputReceiverRegistered;
  static final String CANCEL_INPUT="os.aios.agent.CANCEL_VOICE_INPUT",STOP_INPUT="os.aios.agent.STOP_VOICE_INPUT";
  static void cancelInput(Context context){context.sendBroadcast(new Intent(CANCEL_INPUT).setPackage(context.getPackageName()));}
  static void stopInput(Context context){context.sendBroadcast(new Intent(STOP_INPUT).setPackage(context.getPackageName()));}
- private final BroadcastReceiver cancelInputReceiver=new BroadcastReceiver(){public void onReceive(Context c,Intent i){if(STOP_INPUT.equals(i.getAction())){if(!pendingWords.isEmpty())submitWords(pendingWords);else if(recognizer!=null&&!finished)recognizer.stopListening();}else if(!finished){finished=true;finish();}}};
+ private final BroadcastReceiver cancelInputReceiver=new BroadcastReceiver(){public void onReceive(Context c,Intent i){if(STOP_INPUT.equals(i.getAction())){if(!pendingWords.isEmpty())submitWords(pendingWords);else if(cloudSpeech!=null&&!finished)cloudSpeech.stop();else if(recognizer!=null&&!finished)recognizer.stopListening();}else if(!finished){finished=true;finish();}}};
  @Override public void onCreate(Bundle state){super.onCreate(state);getWindow().setBackgroundDrawableResource(android.R.color.transparent);getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);getWindow().setLayout(1,1);
   if(getSystemService(KeyguardManager.class).isKeyguardLocked()){finish();return;}
   if(!Settings.canDrawOverlays(this)){startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,android.net.Uri.parse("package:"+getPackageName())));finish();return;}
@@ -29,6 +30,15 @@ public final class AssistantActivity extends Activity implements RecognitionList
   if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},71);else handler.postDelayed(this::listen,150);
  }
  private void listen(){if(isFinishing()||started)return;if(!gesture.isEmpty()&&(!AssistantVoiceGesture.valid(gesture)||AssistantVoiceGesture.released(gesture))){finished=true;finish();return;}started=true;try{
+  if(SpeechSettingsActivity.cloud(this)){
+   AssistantConversation.voiceState(this,"listening");
+   cloudSpeech=new CloudSpeechInput(this,!gesture.isEmpty(),new CloudSpeechInput.Listener(){
+    public void level(float value){if(!finished)onRmsChanged(value);}
+    public void processing(){if(!finished)onEndOfSpeech();}
+    public void result(String text){if(finished)return;Bundle b=new Bundle();b.putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION,new ArrayList<>(List.of(text)));onResults(b);}
+    public void error(int resource){if(!finished)fail(resource);}
+   });cloudSpeech.start();return;
+  }
   speechComponent=SpeechModelSelection.selected(this,DeviceHost.ui().speechRecognizerComponent(this));
   if(speechComponent==null&&!SpeechRecognizer.isRecognitionAvailable(this)){fail(R.string.assistant_speech_recognition_is_unavailable_switch_to_the_keyboard_b16bc);return;}
   startRecognizer(speechComponent);
@@ -66,7 +76,7 @@ public final class AssistantActivity extends Activity implements RecognitionList
   }
   android.util.Log.w("AIOSVoice","Recognition error="+e+", started="+started+", gestureReleased="+(!gesture.isEmpty()&&AssistantVoiceGesture.released(gesture)));fail(switch(e){case SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED->R.string.assistant_speech_language_unsupported;case SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE->R.string.assistant_speech_language_unavailable;case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS->R.string.assistant_please_allow_microphone_access_2f5ee;case SpeechRecognizer.ERROR_NETWORK,SpeechRecognizer.ERROR_NETWORK_TIMEOUT->R.string.assistant_speech_recognition_network_is_unavailable_1760e;case SpeechRecognizer.ERROR_NO_MATCH,SpeechRecognizer.ERROR_SPEECH_TIMEOUT->R.string.assistant_could_not_hear_you_please_try_again_30d5b;case SpeechRecognizer.ERROR_RECOGNIZER_BUSY->R.string.assistant_speech_recognition_is_busy_please_try_later_b4f80;default->R.string.assistant_speech_recognition_did_not_finish_please_try_again_78a52;});}
  @Override public void onRequestPermissionsResult(int r,String[] p,int[] g){super.onRequestPermissionsResult(r,p,g);if(r==71&&g.length>0&&g[0]==PackageManager.PERMISSION_GRANTED)listen();else fail(R.string.assistant_allow_microphone_access_before_speaking_2cd94);}
- @Override protected void onDestroy(){try{AssistantConversation.voiceState(this,"");}catch(Exception ignored){}if(inputReceiverRegistered)unregisterReceiver(cancelInputReceiver);handler.removeCallbacksAndMessages(null);if(recognizer!=null){recognizer.cancel();recognizer.destroy();}super.onDestroy();}
- @Override protected void onStop(){super.onStop();if(started&&!finished)fail(R.string.assistant_voice_input_ended_8e8f9);}
+ @Override protected void onDestroy(){if(cloudSpeech!=null)cloudSpeech.close();try{AssistantConversation.voiceState(this,"");}catch(Exception ignored){}if(inputReceiverRegistered)unregisterReceiver(cancelInputReceiver);handler.removeCallbacksAndMessages(null);if(recognizer!=null){recognizer.cancel();recognizer.destroy();}super.onDestroy();}
+ @Override protected void onStop(){super.onStop();if(cloudSpeech!=null)cloudSpeech.close();if(started&&!finished)fail(R.string.assistant_voice_input_ended_8e8f9);}
  public void onReadyForSpeech(Bundle b){speechReady=true;handler.removeCallbacks(readyTimeout);android.util.Log.i("AIOSVoice","Recognizer ready");} public void onBeginningOfSpeech(){} public void onRmsChanged(float r){if(!gesture.isEmpty())sendBroadcast(new Intent("os.aios.agent.VOICE_LEVEL").setPackage(getPackageName()).putExtra("gesture",gesture).putExtra("rms",r));} public void onBufferReceived(byte[] b){} public void onEndOfSpeech(){if(!finished)try{AssistantConversation.voiceState(this,"recognizing");}catch(Exception ignored){}} public void onPartialResults(Bundle b){} public void onEvent(int t,Bundle b){}
 }

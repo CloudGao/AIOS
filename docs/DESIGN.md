@@ -44,3 +44,7 @@ ROM 默认不再预装 Chromium、Collabora、MJ PDF、Text Editor、Kokoro，�
 仅 ROM 提供可选应用的官方来源、Android 已安装应用、默认应用和 TTS 设置入口。APK 不提供第三方应用目录，只显示实际装配的模型/服务选择（当前为助手语音识别服务和账号模型配置）。系统负责实际安装与应用选择；浏览器自动化仍依赖兼容 Chromium 的 CDP 通道。APK 不提供未装配的 ROM 模型功能。照片语义模型已使用 OpenCLIP，助手及会议转写共用 Whisper 后端；模型选择仍按 APK/ROM 实际装配范围展示。详情见 OPTIONAL_DEPENDENCIES.md；限定范围的设置交互、应用语言切换及 RTL 已验收，完整边界见 VALIDATION.md。
 
 最新选择入口：OpenCLIP 支持当前配对模型或停用，保留既有文件/索引；Whisper 与系统/已安装 Android 识别服务可供后续助手语音输入选择。会议批量转写也使用 Whisper。BlazeFace 仅支持稠密转换版导入，官方稀疏文件不能直接加载。
+
+## December 2026 source update
+
+The assistant can reference project records, calendar events and scheduled follow-ups when deciding what to do. The planner distinguishes assigning a task from scheduling its execution. This source update has not undergone a unified APK or ROM build and device acceptance.

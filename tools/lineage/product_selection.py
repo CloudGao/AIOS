@@ -88,7 +88,7 @@ class ProductSelection:
                     application.remove(node)
             return ET.tostring(tree,encoding='utf-8')+b'\n'
         if module == 'codex-runtime' and path == 'Android.bp' and not self.has('cli'):
-            return self.remove_list_values(data.decode(),'jni_libs',['libaios_node','libaios_cli_launcher']).encode()
+            return self.remove_list_values(data.decode(),'jni_libs',['libaios_node','libaios_cli_launcher','libaios_lark_cli']).encode()
         if module == 'host-rom' and path == 'runtime/os/aios/codex/RuntimeFeatureBindings.java':
             cli='new CliPackages(context)' if self.has('cli') else 'null'
             mcp='new PhoneMcp(process)' if self.has('mcp') else 'null'
